@@ -1,0 +1,10 @@
+{"shape": "big_none", "kind": "tough", "mode": "z", "seed": 1, "value": 21.62165164736247, "seconds": 273.5}
+{"shape": "big_none", "kind": "tough", "mode": "shear", "seed": 1, "value": 12.4832663989299, "seconds": 398.1}
+{"shape": "big_plain", "kind": "tough", "mode": "z", "seed": 1, "value": 21.679618541859387, "seconds": 315.5}
+{"shape": "big_plain", "kind": "tough", "mode": "shear", "seed": 1, "value": 12.751004016064686, "seconds": 388.8}
+{"shape": "big_bars", "kind": "tough", "mode": "z", "seed": 1, "value": 21.67961854185943, "seconds": 315.7}
+{"shape": "big_bars", "kind": "tough", "mode": "shear", "seed": 1, "value": 12.751004016064744, "seconds": 398.8}
+{"shape": "big_plain_1", "kind": "tough", "mode": "z", "seed": 1, "value": 22.716494839370146, "seconds": 360.3}
+{"shape": "big_plain_1", "kind": "tough", "mode": "shear", "seed": 1, "value": 15.461847389558429, "seconds": 375.3}
+{"shape": "big_bars_1", "kind": "tough", "mode": "z", "seed": 1, "value": 22.29622293772791, "seconds": 372.1}
+{"shape": "big_bars_1", "kind": "tough", "mode": "shear", "seed": 1, "value": 14.357429718875036, "seconds": 388.3}

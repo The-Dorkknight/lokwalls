@@ -1,0 +1,10 @@
+{"shape": "none", "kind": "tough", "mode": "shear", "seed": 1, "value": 12.473794549266367, "seconds": 139.2}
+{"shape": "straight_1", "kind": "tough", "mode": "shear", "seed": 1, "value": 14.517819706498923, "seconds": 159.1}
+{"shape": "slant20_1", "kind": "tough", "mode": "shear", "seed": 1, "value": 14.570230607966476, "seconds": 180.7}
+{"shape": "xslant20_1", "kind": "tough", "mode": "shear", "seed": 1, "value": 14.517819706500282, "seconds": 163.0}
+{"shape": "nail_1", "kind": "tough", "mode": "shear", "seed": 1, "value": 14.51781970649898, "seconds": 148.4}
+{"shape": "straight", "kind": "tough", "mode": "shear", "seed": 1, "value": 13.836477987401944, "seconds": 151.4}
+{"shape": "lug3_1", "kind": "tough", "mode": "shear", "seed": 1, "value": 14.517819706498917, "seconds": 146.6}
+{"shape": "lug3", "kind": "tough", "mode": "shear", "seed": 1, "value": 13.836477987429959, "seconds": 151.3}
+{"shape": "jog3_1", "kind": "tough", "mode": "shear", "seed": 1, "value": 13.73165618448622, "seconds": 159.2}
+{"shape": "rib3_1", "kind": "tough", "mode": "shear", "seed": 1, "value": 13.731656184486333, "seconds": 154.0}

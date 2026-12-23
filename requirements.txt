@@ -1,0 +1,9 @@
+# Shift-LoK itself needs nothing but Python 3.8 or newer (standard library only).
+#
+# Only the two drawing tools in tools/ (crosssection.py, topview.py) need this:
+matplotlib>=3.5
+
+# The EpoxyLoK window for PrusaSlicer/OrcaSlicer (epoxy.py) needs numpy (the Cura panel uses Cura's own).
+# The strength model in tools/strength_sim needs numpy and scipy:
+numpy>=1.21
+scipy>=1.9

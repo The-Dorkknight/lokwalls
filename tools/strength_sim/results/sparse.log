@@ -1,0 +1,17 @@
+16 to do
+d50 z 8.01 mass 3.88 3.5 s
+d35 z 5.62 mass 3.88 4.5 s
+solid z 23.18 mass 3.47 3.1 s
+d35_pin8_f100 z 28.52 mass 15.7 53.1 s
+d35_pin8_f80 z 28.24 mass 15.7 60.1 s
+d50_pin8_f80 z 27.87 mass 11.26 31.7 s
+d35_pin4_f100 z 27.42 mass 15.69 52.3 s
+d35 brittle 3.27 mass 3.88 4.0 s
+d50 brittle 4.6 mass 3.88 3.9 s
+solid brittle 13.92 mass 3.47 1.7 s
+d50_pin8_f100 z 28.19 mass 11.26 30.9 s
+d35_pin8_f80 brittle 15.52 mass 15.7 33.5 s
+d35_pin8_f100 brittle 14.46 mass 15.7 45.6 s
+d50_pin8_f80 brittle 14.12 mass 11.26 12.2 s
+d35_pin4_f100 brittle 13.78 mass 15.69 47.4 s
+d50_pin8_f100 brittle 13.48 mass 11.26 18.4 s

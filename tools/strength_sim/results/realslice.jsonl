@@ -1,0 +1,15 @@
+{"file": "cube_grid_35.gcode", "Y": 100.37, "pins": false, "mode": "z", "value": 7.362969020029639, "mass": 35.300000000000004, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 0, "seconds": 24.4}
+{"file": "cube_grid_35.gcode", "Y": 97.13, "pins": true, "mode": "z", "value": 14.997459459165245, "mass": 69.10000000000001, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 2448, "seconds": 81.0}
+{"file": "cube_grid_35.gcode", "Y": 100.37, "pins": true, "mode": "z", "value": 16.347544312327713, "mass": 76.60000000000001, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 2448, "seconds": 113.7}
+{"file": "cube_grid_35.gcode", "Y": 97.13, "pins": false, "mode": "z", "value": 7.476478306052704, "mass": 34.800000000000004, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 0, "seconds": 21.0}
+{"file": "cube_gyroid_35.gcode", "Y": 100.37, "pins": false, "mode": "z", "value": 0.857061802866943, "mass": 37.578, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 0, "seconds": 77.6}
+{"file": "cube_gyroid_35.gcode", "Y": 97.13, "pins": true, "mode": "z", "value": -4.4542548630898954e-17, "mass": 33.015, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 1680, "seconds": 9.1}
+{"file": "cube_gyroid_35.gcode", "Y": 100.37, "pins": true, "mode": "z", "value": 0.9283078164536659, "mass": 45.659000000000006, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 1680, "seconds": 102.5}
+{"file": "cube_gyroid_35.gcode", "Y": 97.13, "pins": false, "mode": "z", "value": 9.131222469334286e-16, "mass": 24.564, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 0, "seconds": 3.8}
+{"file": "cube_cubic_35.gcode", "Y": 100.37, "pins": false, "mode": "z", "value": 0.8313954404325236, "mass": 30.88, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 0, "seconds": 46.1}
+{"file": "cube_triangles_35.gcode", "Y": 97.13, "pins": true, "mode": "z", "value": 15.505068663542783, "mass": 73.35000000000001, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 1900, "seconds": 105.1}
+{"file": "cube_triangles_35.gcode", "Y": 100.37, "pins": true, "mode": "z", "value": 16.787569365667544, "mass": 77.35000000000001, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 1900, "seconds": 120.1}
+{"file": "cube_grid_30.gcode", "Y": 97.13, "pins": true, "mode": "z", "value": 15.177313894606069, "mass": 71.35000000000001, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 1904, "seconds": 67.5}
+{"file": "cube_grid_30.gcode", "Y": 100.37, "pins": true, "mode": "z", "value": 17.15546812912995, "mass": 81.05, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 1904, "seconds": 128.0}
+{"file": "cube_solid_100.gcode", "Y": 100.37, "pins": true, "mode": "z", "value": 21.43624534715626, "mass": 99.7, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 0, "seconds": 655.4}
+{"file": "cube_solid_100.gcode", "Y": 97.13, "pins": true, "mode": "z", "value": 21.54175181154035, "mass": 99.8, "window": [90.0, 110.0, 4.0, 9.0], "n_pins": 0, "seconds": 712.3}

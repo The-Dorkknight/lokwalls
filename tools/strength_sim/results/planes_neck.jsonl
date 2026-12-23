@@ -1,0 +1,12 @@
+{"file": "cube_solid_100.gcode", "pins": false, "value": 0.2128, "plane": "line", "slab": 20, "fill": 0.9949, "n_pins": 0, "window": [95.0, 105.0, 95.0, 105.0, 20, 32], "neck": 0.05, "seconds": 1.1}
+{"file": "cube_solid_100.gcode", "pins": true, "value": 0.2128, "plane": "line", "slab": 20, "fill": 0.9949, "n_pins": 0, "window": [95.0, 105.0, 95.0, 105.0, 20, 32], "neck": 0.05, "seconds": 3.4}
+{"file": "cube_grid_35.gcode", "pins": false, "value": 0.0963, "plane": "line", "slab": 20, "fill": 0.3092, "n_pins": 0, "window": [95.0, 105.0, 95.0, 105.0, 20, 32], "neck": 0.05, "seconds": 0.3}
+{"file": "cube_grid_35.gcode", "pins": true, "value": 0.5347, "plane": "line", "slab": 20, "fill": 0.7476, "n_pins": 2448, "window": [95.0, 105.0, 95.0, 105.0, 20, 32], "neck": 0.05, "seconds": 2.6}
+{"file": "cube_triangles_35.gcode", "pins": false, "value": 0.1121125, "plane": "line", "slab": 20, "fill": 0.33405, "n_pins": 0, "window": [95.0, 105.0, 95.0, 105.0, 20, 32], "neck": 0.05, "seconds": 0.2}
+{"file": "cube_triangles_35.gcode", "pins": true, "value": 0.5617125, "plane": "line", "slab": 20, "fill": 0.78365, "n_pins": 1900, "window": [95.0, 105.0, 95.0, 105.0, 20, 32], "neck": 0.05, "seconds": 2.3}
+{"file": "cube_solid_100.gcode", "pins": false, "value": 0.0513, "plane": "line", "slab": 20, "fill": 0.9949, "n_pins": 0, "window": [95.0, 105.0, 95.0, 105.0, 20, 32], "neck": 0.1, "seconds": 0.8}
+{"file": "cube_solid_100.gcode", "pins": true, "value": 0.0513, "plane": "line", "slab": 20, "fill": 0.9949, "n_pins": 0, "window": [95.0, 105.0, 95.0, 105.0, 20, 32], "neck": 0.1, "seconds": 3.3}
+{"file": "cube_grid_35.gcode", "pins": false, "value": 0.042, "plane": "line", "slab": 20, "fill": 0.3092, "n_pins": 0, "window": [95.0, 105.0, 95.0, 105.0, 20, 32], "neck": 0.1, "seconds": 0.2}
+{"file": "cube_grid_35.gcode", "pins": true, "value": 0.4804, "plane": "line", "slab": 20, "fill": 0.7476, "n_pins": 2448, "window": [95.0, 105.0, 95.0, 105.0, 20, 32], "neck": 0.1, "seconds": 2.3}
+{"file": "cube_triangles_35.gcode", "pins": false, "value": 0.0597625, "plane": "line", "slab": 20, "fill": 0.33405, "n_pins": 0, "window": [95.0, 105.0, 95.0, 105.0, 20, 32], "neck": 0.1, "seconds": 0.2}
+{"file": "cube_triangles_35.gcode", "pins": true, "value": 0.5093625, "plane": "line", "slab": 20, "fill": 0.78365, "n_pins": 1900, "window": [95.0, 105.0, 95.0, 105.0, 20, 32], "neck": 0.1, "seconds": 2.5}

@@ -1,0 +1,9 @@
+{
+    "name": "LoK Walls Self Test",
+    "author": "Matthew Armstrong",
+    "version": "0.2.0",
+    "description": "Developer tool, not for normal use. Drives a real Cura through add printer, load model, slice and save so the FlatLock + Shift-LoK plug-in can be tested end to end. Does nothing unless LOKWALLS_SELFTEST_STL is set.",
+    "api": 8,
+    "supported_sdk_versions": ["8.0.0"],
+    "i18n-catalog": "cura"
+}

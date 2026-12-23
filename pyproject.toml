@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lokwalls"
+version = "0.2.0"
+description = "WORK IN PROGRESS. FlatLock and Shift-LoK interlocking inner walls for Cura, PrusaSlicer and OrcaSlicer G-code. Shift-LoK ships locked pending ADDMAN permission."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "PolyForm-Noncommercial-1.0.0" }
+authors = [{ name = "Matthew Armstrong", email = "The-Dorkknight@users.noreply.github.com" }]
+keywords = ["3d-printing", "gcode", "cura", "prusaslicer", "orcaslicer", "post-processing", "interlocking-walls", "epoxy-reinforcement"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: Other/Proprietary License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Printing",
+]
+
+[project.urls]
+Homepage = "https://github.com/The-Dorkknight/lokwalls"
+Issues = "https://github.com/The-Dorkknight/lokwalls/issues"
+
+[project.scripts]
+flatlock = "flatlock.engine:main"
+shiftlok = "shiftlok.engine:main"
+
+[tool.setuptools]
+packages = ["flatlock", "shiftlok", "pinlok", "lokwalls", "epoxylok"]

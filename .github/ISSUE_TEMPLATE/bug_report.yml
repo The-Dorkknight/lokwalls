@@ -1,0 +1,69 @@
+name: Something went wrong
+description: LoK Walls (FlatLock or Shift-LoK) did not work, or a print came out badly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. LoK Walls is a work in progress, so every report helps.
+        Shift-LoK is locked and not offered for use in the United States without ADDMAN's permission (see PATENTS.md).
+        Please attach the G-code file (zipped) if you can.
+  - type: input
+    id: version
+    attributes:
+      label: LoK Walls version
+      description: Run `python3 install.py --version`, or copy the "; Shift-LoK ..." line from the end of the G-code.
+      placeholder: "0.1.0-wip (Built 2026-10-06 01:11)"
+    validations:
+      required: true
+  - type: dropdown
+    id: slicer
+    attributes:
+      label: Slicer
+      options:
+        - Cura
+        - PrusaSlicer
+        - OrcaSlicer
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: slicer_version
+    attributes:
+      label: Slicer version
+      placeholder: "5.11.0"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Computer
+      description: Operating system and version. Say if the slicer is a Flatpak or AppImage.
+      placeholder: "Linux Mint 22, Cura AppImage"
+    validations:
+      required: true
+  - type: input
+    id: printer
+    attributes:
+      label: Printer and firmware
+      placeholder: "Elegoo Neptune 4, Klipper"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        PrusaSlicer / OrcaSlicer: the last lines of `~/.lokwalls/flatlock.log or shiftlok.log` and any error window text.
+        Cura: the text of the LoK Walls pop-up, or the lines mentioning LoKWalls in `cura.log`.
+        Also paste the "; flatlock_..." or "; shiftlok_..." lines from the end of the G-code if there are any.
+      render: text
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: Wall count, layer height, nozzle size, and which walls Shift-LoK raises (1, 3, 5 or 2, 4, 6).

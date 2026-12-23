@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoK Walls - FlatLock and Shift-LoK</title>
+<meta name="description" content="Work in progress. Half-layer staggered walls (brick layers) for Cura, PrusaSlicer and OrcaSlicer. Source-available, non-commercial. Not offered for use in the United States.">
+<link rel="icon" href="images/favicon-64.png">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<style>
+:root {
+  --bg: #fcfcfb; --panel: #f3f2ee; --line: #e1e0d9; --ink: #0b0b0b; --ink2: #52514e; --muted: #7a7872;
+  --fat: #d03b3b; --thin: #2a78d6; --warn-bg: #fab219; --warn-ink: #0b0b0b; --link: #1c5cab; --code: #ecebe6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a1a19; --panel: #232321; --line: #33332f; --ink: #ffffff; --ink2: #c3c2b7; --muted: #898781;
+    --fat: #e66767; --thin: #6da7ec; --link: #86b6ef; --code: #2c2c2a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a1a19; --panel: #232321; --line: #33332f; --ink: #ffffff; --ink2: #c3c2b7; --muted: #898781;
+  --fat: #e66767; --thin: #6da7ec; --link: #86b6ef; --code: #2c2c2a;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif; }
+a { color: var(--link); }
+img { max-width: 100%; height: auto; display: block; }
+.banner { background: var(--warn-bg); color: var(--warn-ink); text-align: center; font-weight: 700; padding: 10px 16px; font-size: 15px; letter-spacing: .02em; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+header.hero { padding: 44px 0 20px; display: grid; grid-template-columns: 88px 1fr; gap: 20px; align-items: center; }
+header.hero img { width: 88px; height: 88px; }
+h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.1; margin: 0 0 8px; letter-spacing: -.02em; }
+.lede { font-size: clamp(17px, 2.6vw, 21px); color: var(--ink2); margin: 0; max-width: 60ch; }
+.tags { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.tags li { border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; font-size: 14px; color: var(--ink2); }
+.cta { margin: 26px 0 8px; display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-block; text-decoration: none; padding: 11px 20px; border-radius: 8px; font-weight: 600; border: 1px solid var(--ink); color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--bg); }
+figure { margin: 28px 0; background: #fcfcfb; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+figure.shot { background: var(--panel); }
+figcaption { color: #52514e; font-size: 14px; padding: 8px 6px 2px; }
+figure.shot figcaption { color: var(--ink2); }
+h2 { font-size: clamp(22px, 3.6vw, 28px); margin: 52px 0 12px; letter-spacing: -.01em; }
+p { margin: 0 0 14px; max-width: 70ch; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 18px 0; padding: 0; list-style: none; }
+.cards li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.cards h3 { margin: 0 0 6px; font-size: 17px; }
+.cards p { margin: 0; color: var(--ink2); font-size: 15.5px; }
+.fat { color: var(--fat); font-weight: 600; } .thin { color: var(--thin); font-weight: 600; }
+ul.plain { padding-left: 20px; max-width: 70ch; } ul.plain li { margin: 6px 0; }
+.no li::marker { content: "\2715  "; color: var(--fat); }
+ol.steps { padding-left: 22px; max-width: 70ch; } ol.steps li { margin: 10px 0; }
+code { background: var(--code); border-radius: 5px; padding: 1px 6px; font-size: .92em; overflow-wrap: anywhere; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.two figure { margin: 8px 0; }
+.us { background: var(--panel); border: 2px solid var(--fat); border-radius: 12px; padding: 14px 18px; margin: 22px 0; max-width: 78ch; }
+.us p { margin: 0 0 8px; } .us p:last-child { margin: 0; }
+.note { border-left: 4px solid var(--warn-bg); background: var(--panel); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; max-width: 72ch; }
+footer { margin: 60px 0 0; border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 14.5px; }
+footer p { max-width: none; margin: 0 0 8px; }
+@media (max-width: 480px) { header.hero { grid-template-columns: 60px 1fr; gap: 14px; padding-top: 28px; } header.hero img { width: 60px; height: 60px; } }
+</style>
+</head>
+<body>
+<div class="banner">WORK IN PROGRESS: MANY FEATURES MAY BE BROKEN &middot; version 0.2.0-wip &middot; not yet printed on a real printer &middot; Shift-LoK is locked pending ADDMAN&rsquo;s permission</div>
+<div class="wrap">
+
+<header class="hero">
+  <img src="images/icon-512.png" alt="LoK Walls icon" width="88" height="88">
+  <div>
+    <h1>LoK Walls</h1>
+    <p class="lede">Two ways of making the inner walls of a print interlock, for Cura, PrusaSlicer and OrcaSlicer: <strong>FlatLock</strong> (fat and thin walls) and <strong>Shift-LoK</strong> (half-layer staggered &ldquo;brick&rdquo; walls, locked). One click to set up, then your slicer does it by itself.</p>
+  </div>
+</header>
+<ul class="tags">
+  <li>Source-available &middot; Non-commercial</li>
+  <li>Outer wall untouched</li>
+  <li>Checks its own output</li>
+  <li>Python 3.8+, nothing else</li>
+</ul>
+<div class="cta">
+  <a class="btn primary" data-repo="/archive/refs/heads/main.zip" href="https://github.com/The-Dorkknight/lokwalls/archive/refs/heads/main.zip">Download ZIP</a>
+  <a class="btn" data-repo="" href="https://github.com/The-Dorkknight/lokwalls">View on GitHub</a>
+  <a class="btn" data-repo="/blob/main/HOW_FLATLOCK_WORKS.md" href="https://github.com/The-Dorkknight/lokwalls/blob/main/HOW_FLATLOCK_WORKS.md">How FlatLock works</a>
+  <a class="btn" data-repo="/blob/main/HOW_SHIFTLOK_WORKS.md" href="https://github.com/The-Dorkknight/lokwalls/blob/main/HOW_SHIFTLOK_WORKS.md">How Shift-LoK works</a>
+</div>
+
+<div class="us">
+  <p><strong>Shift-LoK is locked.</strong> ADDMAN holds patents on half-layer staggered walls (US 11,813,789 among others; EP 21175830.5 is pending). Shift-LoK stays switched off until ADDMAN gives permission, and is not offered for use in the United States without it. FlatLock is not locked.</p>
+  <p>The author cannot check where you are, and the licence gives you no rights under anybody&rsquo;s patents. Nothing here is legal advice. Read <a data-repo="/blob/main/PATENTS.md" href="https://github.com/The-Dorkknight/lokwalls/blob/main/PATENTS.md">PATENTS.md</a> first.</p>
+</div>
+
+<figure>
+  <img src="images/shiftlok-cross-section.webp" alt="Cross-section through a printed wall before and after Shift-LoK. Before: every bead in a layer ends at the same height. After: every other inner wall sits half a layer higher, starting with one thick bead and ending with a half bead; the outer wall is unchanged." width="1785" height="1020">
+  <figcaption>Shift-LoK: a slice through a wall, drawn from real PrusaSlicer G-code. It shows what the G-code asks the printer to do; it is not a photo of a print.</figcaption>
+</figure>
+
+<h2>What they do</h2>
+<p><strong>FlatLock</strong> makes every other inner wall line fat and the ones between them thin, and swaps them on the next layer. Nothing moves up or down. In the strength model it shows <em>no</em> gain, so treat it as an experiment.</p>
+<p><strong>Shift-LoK</strong>:</p>
+<p>Printed parts are weakest between layers, because every layer ends at the same height and the weak joints line up in one flat plane. Shift-LoK prints every other inner wall half a layer higher than its neighbours, so a raised wall bridges the joint between two layers of the walls beside it, the way a brick bridges the joint between the two bricks under it.</p>
+<p>It works on the finished G-code. The raised walls are moved to the end of each layer, the first raised bead of a wall gets one and a half times the plastic, and the last gets half so the wall ends flat.</p>
+
+<ul class="cards">
+  <li><h3>Your surface is left alone</h3><p>The outer wall is never changed. If you want the wall behind it left flat as well, choose walls 2, 4, 6.</p></li>
+  <li><h3>Careful about where it acts</h3><p>Only walls with the same wall straight below and straight above. Sloped walls, first and last layers are skipped.</p></li>
+  <li><h3>Never lowers the nozzle</h3><p>Raised walls are printed last on their layer, and the nozzle never goes below the height your slicer chose.</p></li>
+  <li><h3>Fails safe</h3><p>If anything cannot be read with certainty it leaves the G-code exactly as the slicer made it and tells you why.</p></li>
+  <li><h3>Checks itself</h3><p>A separate checker with its own G-code reader tests ten promises on files from all three slicers.</p></li>
+  <li><h3>Easy to remove</h3><p>One button takes out everything the installer put in. Your own profiles are never edited.</p></li>
+</ul>
+
+<div class="two">
+  <figure class="shot">
+    <img src="images/cura-settings.webp" alt="Cura 5.11 with the print settings searched for lok, showing the Interlocking Wall Pattern drop-down in the Walls section" width="458" height="300">
+    <figcaption>Cura 5.11: the pattern drop-down in the Walls settings.</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="images/installer-unlocked.webp" alt="The LoK Walls installer window listing the slicers it found, the settings, the Shift-LoK unlock box and Install, Remove and Check buttons" width="940" height="860">
+    <figcaption>The installer finds your slicers, sets them up and checks its work.</figcaption>
+  </figure>
+</div>
+
+<h2>PinLoK: pinned infill</h2>
+<p>Grid infill leaves straight open gaps running up through the part. Every few layers <strong>PinLoK</strong> stops over half of them and pushes a blob of plastic down into each one. It fills the gap from below and grips the infill around it; the other half get theirs on the next pin layer, so the joints never line up. The idea comes from Oak Ridge National Laboratory's published &ldquo;Z-pinning&rdquo; work.</p>
+<p>A <strong>potato</strong> mode (the default) uses small pins pushed in about a second each, for stock printers; <em>balanced</em> and <em>performance</em> use bigger ones. In a simulation (theoretical, not tested), pinned Grid infill came out 16 to 27 % stronger across the layers than plain solid infill of the same weight. It costs print time (roughly 1.5 to 2.5 times on a solid block) and has never been printed.</p>
+<figure class="shot">
+  <img src="images/model-pinlok-section.webp" alt="Model cross-section of Grid infill without pins, and with pins filling the gaps in staggered columns" width="990" height="324">
+  <figcaption>Model cross-section: Grid infill without and with pins.</figcaption>
+</figure>
+
+<h2>What a strength model says</h2>
+<p><strong>A model, not a measurement. Nothing was printed or broken.</strong> A cross-section of a wall was built bead by bead in a computer and pulled apart. With staggered walls the weak surface has to step up and down instead of running flat, and the walls resist sliding and sideways splitting much better. In a straight pull the model shows about the same strength as normal walls, which is less than CNC Kitchen measured on real brick-layer prints (10 to 14&nbsp;% more force at 0.25&nbsp;mm layers; that was his G-code, not Shift-LoK&rsquo;s). <a data-repo="/blob/main/tools/strength_sim/README.md" href="https://github.com/The-Dorkknight/lokwalls/blob/main/tools/strength_sim/README.md">Assumptions and limits</a>.</p>
+<figure>
+  <img src="images/shiftlok-strength-parting.webp" alt="Three wall cross-sections from the model. In normal walls and in flat fat and thin walls the parting line is flat. In walls staggered by half a layer it steps up and down." width="2142" height="697">
+  <figcaption>Where the model says each wall parts when pulled across its layers.</figcaption>
+</figure>
+<figure>
+  <img src="images/shiftlok-strength-chart.webp" alt="Bar chart of the model result against normal walls. Staggered: plus 1, plus 33 and plus 38 percent, with wide ranges. Flat fat and thin walls: minus 8, minus 3 and 0 percent." width="1632" height="850">
+  <figcaption>Model result against normal walls. Black lines: range over every assumption tried.</figcaption>
+</figure>
+
+<h2>Look at the result: the G-code viewer</h2>
+<p>Cura&rsquo;s preview can only cut a model with a flat plane. The built-in viewer cuts it <strong>at any angle</strong>, shows the <strong>cross-section</strong> of the beads (fat and thin walls, or walls staggered by half a layer, next to the original) and <strong>checks</strong> the processed file against the original. It shows what the G-code asks for, not a print.</p>
+<div class="two">
+  <figure class="shot">
+    <img src="images/viewer-diagonal-cut.webp" alt="A diagonal cut through a Shift-LoK G-code file in the LoK Walls viewer" width="1100" height="681">
+    <figcaption>A diagonal cut, not just a flat one.</figcaption>
+  </figure>
+  <figure class="shot">
+    <img src="images/viewer-shiftlok-section.webp" alt="Cross-section: original on the left, Shift-LoK on the right with every other inner wall raised half a layer, shown in red" width="1100" height="681">
+    <figcaption>Original (left) and Shift-LoK (right): raised walls in red.</figcaption>
+  </figure>
+</div>
+
+<h2>What does not exist yet</h2>
+<ul class="plain no">
+  <li><strong>A real print, or any proof of strength.</strong> Everything was checked on G-code, not on a machine.</li>
+  <li><strong>A test on printer firmware.</strong> Including how &ldquo;cancel object&rdquo; treats the moved walls.</li>
+  <li><strong>A try-out inside OrcaSlicer&rsquo;s window.</strong> The engine is tested on real OrcaSlicer G-code, but the ready-made profiles were written from OrcaSlicer&rsquo;s source code and not yet loaded in the program.</li>
+  <li><strong>macOS and Windows testing.</strong> Everything so far ran on Linux.</li>
+  <li><strong>A preview.</strong> Slicer previews do not show the change; drag the exported G-code back in to look at it.</li>
+  <li><strong>Support for Bambu Studio, SuperSlicer, Cura 4, multi-material prints or binary G-code.</strong></li>
+  <li><strong>ADDMAN&rsquo;s permission for Shift-LoK.</strong> They have not been asked yet. See the notice above.</li>
+</ul>
+
+<h2>Install</h2>
+<ol class="steps">
+  <li>You need <strong>Python 3.8 or newer</strong>. Linux and macOS usually have it; on Windows get it from python.org.</li>
+  <li>Press <strong>Download ZIP</strong> above and unzip it anywhere.</li>
+  <li>Open your slicer once if you never have, then close it.</li>
+  <li>Double-click the launcher: <code>Install-Linux.sh</code> (choose <em>Run</em>), <code>Install-Mac.command</code> (the first time: right-click, <em>Open</em>) or <code>Install-Windows.bat</code>.</li>
+  <li>Read the notice, tick the box, press <strong>Install</strong>, reopen your slicer.</li>
+  <li><strong>Cura:</strong> search the settings for <code>lok</code> and set <em>Interlocking Wall Pattern</em>. <strong>PrusaSlicer / OrcaSlicer:</strong> pick a print profile ending in <code>+ FlatLock</code> (or <code>+ Shift-LoK</code> once unlocked).</li>
+</ol>
+<p class="note">Use at least 4 walls for FlatLock, at least 3 for Shift-LoK and layers no thicker than about half your nozzle width. In PrusaSlicer, switch binary G-code off. Watch your first prints.</p>
+
+<h2>Other tools that do this</h2>
+<p>Shift-LoK&rsquo;s idea is not new. <a href="https://github.com/GeekDetour/BrickLayers">GeekDetour/BrickLayers</a> and <a href="https://github.com/TengerTechnologies/Bricklayers">TengerTechnologies/Bricklayers</a> are post-processing scripts for PrusaSlicer and OrcaSlicer. LoK Walls adds a setting inside Cura, an installer for all three slicers and a separate checker. No code was copied from them.</p>
+
+<h2>Tried it?</h2>
+<p>The most useful thing you can do is print the same part with and without the pattern and <a data-repo="/issues/new/choose" href="https://github.com/The-Dorkknight/lokwalls/issues/new/choose">say what happened</a>, good or bad.</p>
+
+<footer>
+  <p>Copyright Matthew Armstrong (<a href="https://github.com/The-Dorkknight">The-Dorkknight</a>). Source-available under the <a data-repo="/blob/main/LICENSE.md" href="https://github.com/The-Dorkknight/lokwalls/blob/main/LICENSE.md">PolyForm Noncommercial License 1.0.0</a>: free to use, change and share for non-commercial purposes.</p>
+  <p>Provided as is, with no warranty and no liability. LoK Walls changes the G-code that drives your printer; never leave a print unattended because of it. Nothing here is legal advice. Shift-LoK is not offered for use in the United States without ADDMAN&rsquo;s permission.</p>
+  <p>Not affiliated with UltiMaker, Prusa Research, the OrcaSlicer project, ADDMAN, CNC Kitchen or any printer maker. Their names are used only to say what LoK Walls works with or refers to.</p>
+</footer>
+</div>
+<script>
+// Point the links at whichever repository this page is served from, so they
+// survive a rename or a fork. Falls back to The-Dorkknight/lokwalls.
+(function () {
+  var owner = "The-Dorkknight", repo = "lokwalls";
+  var host = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  var first = location.pathname.split("/").filter(Boolean)[0];
+  if (host && first) { owner = host[1]; repo = first; }
+  var base = "https://github.com/" + owner + "/" + repo;
+  var links = document.querySelectorAll("a[data-repo]");
+  for (var i = 0; i < links.length; i++) { links[i].href = base + links[i].getAttribute("data-repo"); }
+})();
+</script>
+</body>
+</html>

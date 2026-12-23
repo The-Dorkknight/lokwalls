@@ -1,0 +1,9 @@
+{
+    "name": "FlatLock + Shift-LoK",
+    "author": "Matthew Armstrong",
+    "version": "0.2.0",
+    "description": "WORK IN PROGRESS. Interlocking inner walls. FlatLock: neighbouring inner walls alternate fat and thin. Shift-LoK: every other inner wall half a layer higher (locked until ADDMAN gives permission). Adds an 'Interlocking Wall Pattern' setting to the Walls section. EpoxyLoK: recessed tubes to fill with epoxy (or M3 rod) after printing, from its tool-bar icon and control panel.",
+    "api": 8,
+    "supported_sdk_versions": ["8.0.0"],
+    "i18n-catalog": "cura"
+}

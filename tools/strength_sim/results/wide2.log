@@ -1,0 +1,13 @@
+12 to do
+wide_1.5 z 0.22 47.22 void 0.024
+wide_1.33 z 0.22 47.36 void 0.026
+wide_1.5 x 0.22 31.41 void 0.024
+wide_1.33 x 0.22 31.41 void 0.026
+wide_1.33 shear 0.22 27.43 void 0.026
+wide_1.5 shear 0.22 27.34 void 0.024
+wide_1.33 z 0.1 52.92 void 0.008
+wide_1.5 z 0.1 52.64 void 0.007
+wide_1.5 x 0.1 45.28 void 0.007
+wide_1.33 shear 0.1 30.58 void 0.008
+wide_1.33 x 0.1 45.28 void 0.008
+wide_1.5 shear 0.1 30.53 void 0.007

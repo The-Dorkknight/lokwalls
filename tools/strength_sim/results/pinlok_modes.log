@@ -1,0 +1,52 @@
+40 to do
+solid brittle 1 13.64 17.9 s
+solid brittle 2 13.81 16.7 s
+solid z 1 22.7 43.8 s
+d35 z 1 5.62 4.6 s
+d35 brittle 1 3.27 4.0 s
+d35 brittle 2 3.24 3.9 s
+solid brittle 3 13.99 23.0 s
+d35 brittle 3 3.24 3.8 s
+d40 z 1 6.51 4.0 s
+d40 brittle 1 3.93 3.5 s
+d40 brittle 2 3.64 3.3 s
+d40 brittle 3 3.71 3.7 s
+d35_ornl_f80 brittle 1 15.52 35.0 s
+d35_ornl_f80 z 1 28.24 62.3 s
+d35_ornl_f80 brittle 2 15.73 35.4 s
+d35_ornl_f80 brittle 3 15.79 39.7 s
+d35_potato z 1 27.07 55.8 s
+d35_potato brittle 1 14.19 43.9 s
+d35_potato brittle 2 14.16 46.9 s
+d35_potato brittle 3 14.45 45.3 s
+d35_balanced z 1 28.65 58.9 s
+d35_balanced brittle 1 14.65 45.1 s
+d35_balanced brittle 2 14.73 37.2 s
+d35_balanced brittle 3 14.29 45.7 s
+d35_performance brittle 1 14.06 46.1 s
+d35_performance z 1 28.8 58.8 s
+d35_performance brittle 2 14.36 45.3 s
+d35_performance brittle 3 14.48 45.9 s
+d40_potato brittle 1 14.77 36.1 s
+d40_potato z 1 27.17 46.2 s
+d40_potato brittle 2 14.32 36.3 s
+d40_potato brittle 3 13.57 36.6 s
+d40_balanced brittle 1 14.19 37.1 s
+d40_balanced z 1 28.72 53.7 s
+d40_balanced brittle 2 13.65 37.7 s
+d40_balanced brittle 3 13.8 36.9 s
+d40_performance brittle 1 14.18 31.4 s
+d40_performance z 1 28.61 48.4 s
+d40_performance brittle 2 14.03 37.1 s
+d40_performance brittle 3 14.22 32.3 s
+case               density    tough Z  brittle Z
+solid                  96%        +0%        +0%
+d35                    24%       -75%       -76%
+d40                    28%       -71%       -73%
+d35_ornl_f80           99%       +24%       +14%
+d35_potato             99%       +19%        +3%
+d35_balanced           99%       +26%        +5%
+d35_performance        99%       +27%        +4%
+d40_potato             99%       +20%        +3%
+d40_balanced           99%       +27%        +0%
+d40_performance        99%       +26%        +2%

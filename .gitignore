@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+# FlatLock + Shift-LoK working files
+*.shiftlok.tmp
+*.flatlock.tmp
+unlock.json
+*.log
+/work/
+
+# G-code you slice while trying things out (test fixtures are .gcode.gz)
+*.gcode
+*.bgcode
+
+# OS and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+
+# never commit signing keys
+*.jks
+*.keystore
+
+# EpoxyLoK test output
+tests/epoxylok/out/
