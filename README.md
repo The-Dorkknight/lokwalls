@@ -51,15 +51,7 @@ Plain-English details: [HOW_SHIFTLOK_WORKS.md](HOW_SHIFTLOK_WORKS.md).
 
 **ADDMAN holds patents on half-layer staggered walls** (US 11,813,789 among others; European application EP 21175830.5 is pending). So Shift-LoK ships **greyed out**. The plan, if ADDMAN agrees:
 
-- ADDMAN publishes one **five-digit code** on its own website. No account, no email address, the same code for everybody.
-- You type it in once, in the installer window (or `python3 install.py --unlock 12345`). Shift-LoK then stays unlocked on that computer for good.
-- The first time it opens, a thank-you screen explains the patent situation and thanks ADDMAN, with a big **Thanks!** button.
-
-![The thank-you screen](docs/images/splash.webp)
-
 **What the lock is and is not.** It is a courtesy lock: only a SHA-256 fingerprint of the code is in the source, nothing is sent anywhere, nothing is checked online. The source is public, so anyone determined can get round it. That is accepted. Its job is to make the default "Shift-LoK is off until ADDMAN says yes". It is **not** legal protection and does not give anyone rights under any patent. The licence covers my code only.
-
-**For testing now:** the test code is `54321`. It exists only in this private test build. Before anything is published, ADDMAN's real code is set with `python3 tools/set_unlock_code.py NNNNN --replace` (see [PUBLISHING.md](PUBLISHING.md)) and the wording of the thank-you screen is whatever ADDMAN agrees to. Until `ADDMAN_APPROVED` is set in `lokwalls/lock.py`, every screen says "TEST BUILD". To show ADDMAN's real logo, put `addman-logo.png` in `assets/` (only with their permission; without it a plain placeholder is drawn).
 
 ## Where it may be used
 
