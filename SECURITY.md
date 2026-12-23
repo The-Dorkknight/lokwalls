@@ -14,8 +14,4 @@ This is a spare-time project with no guaranteed response time. Only the newest v
 
 ## Not a safety device
 
-FlatLock changes how much plastic some inner walls get; Shift-LoK also changes their order and height. A printer is a hot machine with moving parts. Never leave a print unattended because of anything this software says or does.
-
-## The unlock lock
-
-The Shift-LoK lock is a courtesy, not a security feature. The source is public, so it can be bypassed, and that is not a vulnerability. Nothing is ever sent over the network.
+FlatLock changes how much plastic some inner walls get; PinLoK adds stops that push plastic into the infill; EpoxyLoK leaves holes for you to fill with epoxy, which has its own safety sheet: read it. A printer is a hot machine with moving parts. Never leave a print unattended because of anything this software says or does.

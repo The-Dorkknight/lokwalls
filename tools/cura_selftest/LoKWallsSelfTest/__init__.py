@@ -1,11 +1,11 @@
 # Required Notice: Copyright Matthew Armstrong (https://github.com/The-Dorkknight)
 # Licensed under the PolyForm Noncommercial License 1.0.0. No warranty.
-"""Developer tool: end-to-end test of the FlatLock + Shift-LoK Cura plug-in inside a real Cura.
+"""Developer tool: end-to-end test of the LoK Walls Cura plug-in (FlatLock, PinLoK) inside a real Cura.
 
 Environment variables:
   LOKWALLS_SELFTEST_STL     model to load (the test does nothing without it)
   LOKWALLS_SELFTEST_OUT     folder for original.gcode, changed.gcode, second.gcode and result.txt
-  LOKWALLS_SELFTEST_PATTERN flatlock (default), shiftlok or off
+  LOKWALLS_SELFTEST_PATTERN flatlock (default) or off
   LOKWALLS_SELFTEST_PINS    potato, balanced or performance: also switch PinLoK on (Grid 35 %)
   LOKWALLS_SELFTEST_WALLS   wall line count to use (default 4)
   LOKWALLS_SELFTEST_STAY    seconds to keep Cura open afterwards (for screenshots)
@@ -80,7 +80,7 @@ class SelfTest(Extension):
         stack = app.getGlobalContainerStack()
         self._say("printer: %s" % stack.getName())
         for key in ("lokwalls_pattern", "lokwalls_fl_amplitude", "lokwalls_fl_surface", "lokwalls_fl_slow",
-                    "lokwalls_sl_walls", "lokwalls_sl_slow"):
+                    "lokwalls_pins", "lokwalls_pin_mode"):
             self._say("setting %s = %r (label %r, options %r)" % (
                 key, stack.getProperty(key, "value"), stack.getProperty(key, "label"),
                 list((stack.getProperty(key, "options") or {}).keys()) if key == "lokwalls_pattern" else None))

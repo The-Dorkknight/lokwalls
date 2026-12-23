@@ -20,7 +20,7 @@ if ! python3 -c "import tkinter" >/dev/null 2>&1; then
     exit 1
 fi
 if ! python3 -c "import numpy" >/dev/null 2>&1; then
-    say "EpoxyLoK needs numpy. Open a terminal and type:  sudo apt install python3-numpy   (Fedora: sudo dnf install python3-numpy). Then try again. FlatLock, Shift-LoK and PinLoK do not need it."
+    say "EpoxyLoK needs numpy. Open a terminal and type:  sudo apt install python3-numpy   (Fedora: sudo dnf install python3-numpy). Then try again. FlatLock and PinLoK do not need it."
     exit 1
 fi
 exec python3 epoxy.py "$@"

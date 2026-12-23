@@ -72,7 +72,7 @@ class Gcode:
         self.n_retract = 0
         self.travel_mm = 0.0
         self.filament_d = DEFAULT_FILAMENT_DIAMETER
-        self.tools = set()           # {"FlatLock", "Shift-LoK", "PinLoK"} if the file says so
+        self.tools = set()           # {"FlatLock", "PinLoK"} if the file says so
         self.pins = []               # PinLoK pins (lines marked "PinLoK pin"): (x, y, z, filament mm, layer)
         self.notes = []
         self.bbox = (0, 0, 0, 1, 1, 1)
@@ -155,7 +155,7 @@ def _scan(g, head, tail):
             except ValueError:
                 pass
             break
-    for mm in re.finditer(r"^; (FlatLock|Shift-LoK|PinLoK) \S+ applied", tail + "\n" + head, re.M):
+    for mm in re.finditer(r"^; (FlatLock|PinLoK) \S+ applied", tail + "\n" + head, re.M):
         g.tools.add(mm.group(1))
     return kind
 
@@ -543,12 +543,12 @@ def self_checks(g):
     else:
         res.append(("PASS", "No bead is printed below its layer's normal height."))
     if hi > 0.56:
-        res.append(("FAIL" if "Shift-LoK" in g.tools else "WARN",
-                    "Some beads are %.2f layers above their layer's normal height (Shift-LoK raises by 0.5)." % hi))
+        res.append(("WARN", "Some beads are %.2f layers above their layer's normal height "
+                    "(neither FlatLock nor PinLoK raises a bead)." % hi))
     elif hi > 0.2:
-        res.append(("PASS", "%d layer(s) have beads at more than one height; the highest is %.2f layer above normal (Shift-LoK raises by 0.5)." % (multi, hi)))
+        res.append(("PASS", "%d layer(s) have beads at more than one height; the highest is %.2f layer above normal (the slicer did that: neither FlatLock nor PinLoK raises a bead)." % (multi, hi)))
     else:
-        res.append(("INFO", "Every bead sits at its layer's normal height (no half-layer raising in this file)."))
+        res.append(("INFO", "Every bead sits at its layer's normal height."))
     top, p99 = peak_flow(g)
     res.append(("INFO", "Peak flow %.1f mm³/s (99th percentile %.1f). Compare with your hot end's limit." % (top, p99)))
     fs = feature_stats(g)
@@ -691,10 +691,9 @@ def compare(a, b):
         res.append(("FAIL", "The processed file prints beads %.2f layers below the layer height." % -lo2))
     else:
         res.append(("PASS", "Nothing in the processed file is printed lower than the layer height."))
-    if hi2 > hi_ + 0.56:
-        res.append(("FAIL", "Beads are raised by up to %.2f layers (half a layer is the most Shift-LoK asks for)." % hi2))
-    elif hi2 > hi_ + 0.2:
-        res.append(("PASS", "Beads are raised by at most %.2f layer above normal." % hi2))
+    if hi2 > hi_ + 0.06:
+        res.append(("FAIL", "Beads are raised by up to %.2f layers more than in the original "
+                    "(neither FlatLock nor PinLoK raises a bead)." % (hi2 - hi_)))
     pa, _ = peak_flow(a)
     pb, _ = peak_flow(b)
     if pa > 0:

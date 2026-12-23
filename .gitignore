@@ -11,10 +11,8 @@ venv/
 .mypy_cache/
 .coverage
 
-# FlatLock + Shift-LoK working files
-*.shiftlok.tmp
+# LoK Walls working files
 *.flatlock.tmp
-unlock.json
 *.log
 /work/
 

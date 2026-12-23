@@ -175,7 +175,7 @@ class PanelCheck(Extension):
         g = self.app.getGlobalContainerStack()
         self.check("LoK Walls setting still there", g.getProperty("lokwalls_pattern", "label") is not None,
                    g.getProperty("lokwalls_pattern", "label"))
-        lw = [e for e in self.app.getExtensions() if getattr(e, "getMenuName", lambda: "")() == "FlatLock + Shift-LoK"]
+        lw = [e for e in self.app.getExtensions() if getattr(e, "getMenuName", lambda: "")() == "LoK Walls"]
         names = [n for n in (lw[0].getMenuItemList() if lw else [])]
         self.check("EpoxyLoK entries in the LoK Walls menu", any(n.startswith("EpoxyLoK") for n in names), names)
         self.app.readLocalFile(QUrl.fromLocalFile(os.environ["PC_MODEL"]))

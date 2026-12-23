@@ -11,7 +11,7 @@ What it shows is what the G-code asks the printer to do, not a photograph of a p
   3D view         turn it, zoom it, cut it with a plane at ANY angle (not just flat)
   Cross-section   the beads where the plane slices through the plastic, drawn as
                   little ovals. A vertical cut shows whether walls are fat and thin
-                  (FlatLock) or staggered by half a layer (Shift-LoK). With an
+                  (FlatLock) and where pins went (PinLoK). With an
                   original loaded, original and processed sit side by side.
   Checks          facts about the file, and original against processed
 
@@ -35,7 +35,7 @@ from lokwalls import gview  # noqa: E402
 try:
     from lokwalls import __version__ as _VERSION  # type: ignore
 except Exception:  # pragma: no cover
-    _VERSION = "0.2.0-wip"
+    _VERSION = "0.3.0-wip"
 
 FEATURE_COLOURS = {
     "outer wall": "#e0452b", "inner wall": "#35c235", "other wall": "#a6d83a",
@@ -818,7 +818,7 @@ class Viewer:
             self.show_text("Original against processed", gview.compare(self.orig, self.main))
         elif self.main is not None:
             self.show_text("Original against processed",
-                           [("INFO", "Load the file the slicer made WITHOUT FlatLock or Shift-LoK with \"Compare with original\" to check what was changed.")])
+                           [("INFO", "Load the file the slicer made WITHOUT FlatLock or PinLoK with \"Compare with original\" to check what was changed.")])
 
     def run_checker(self):
         g = self.main
@@ -826,12 +826,10 @@ class Viewer:
             self.show_text("Independent checker", [("WARN", "Load both the processed file and the original first.")])
             return
         todo = []
-        if "Shift-LoK" in g.tools:
-            todo.append("shiftlok")
         if "FlatLock" in g.tools:
             todo.append("flatlock")
         if not todo:
-            self.show_text("Independent checker", [("WARN", "The processed file does not say it was changed by FlatLock or Shift-LoK.")])
+            self.show_text("Independent checker", [("WARN", "The processed file does not say it was changed by FlatLock. (PinLoK files are checked in the Checks tab.)")])
             return
         self.check_note.configure(text="running …")
 
@@ -883,7 +881,7 @@ def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description="LoK Walls G-code viewer")
     ap.add_argument("gcode", nargs="?", help="the G-code file to look at (usually the processed one)")
-    ap.add_argument("--original", help="the same file as the slicer made it, before FlatLock/Shift-LoK, to compare against")
+    ap.add_argument("--original", help="the same file as the slicer made it, before FlatLock/PinLoK, to compare against")
     ap.add_argument("--text", action="store_true", help="no window: print the checks and exit")
     ap.add_argument("--preset", help=argparse.SUPPRESS)
     args = ap.parse_args(argv)

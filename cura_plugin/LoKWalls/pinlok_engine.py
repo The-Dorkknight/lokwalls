@@ -34,8 +34,8 @@ import sys
 import time
 from array import array
 
-__version__ = "0.2.0-wip"
-__build_date__ = "2026-10-13 13:00"
+__version__ = "0.3.0-wip"
+__build_date__ = "2026-12-23 19:00"
 
 MARKER = "; PinLoK"
 

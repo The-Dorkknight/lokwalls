@@ -3,14 +3,14 @@
 #
 # WORK IN PROGRESS: MANY FEATURES MAY BE BROKEN.
 """Finds Cura, PrusaSlicer and OrcaSlicer on this computer and wires FlatLock and
-Shift-LoK into them.
+PinLoK into them.
 
 * Cura: copies one plug-in (LoKWalls) into each Cura 5.x it finds. It adds an
-  "Interlocking Wall Pattern" setting to the Walls section.
+  "Interlocking Wall Pattern" setting and a Pinned Infill switch to the Walls section,
+  and the EpoxyLoK tool-bar icon and control panel.
 * PrusaSlicer / OrcaSlicer: copies the engines to ~/.lokwalls and makes
-  "<profile> + FlatLock" copies of your print profiles that already contain the
-  post-processing line. "<profile> + Shift-LoK" copies are only made once
-  Shift-LoK has been unlocked. Your own profiles are never edited.
+  "<profile> + FlatLock" and "<profile> + PinLoK" copies of your print profiles that
+  already contain the post-processing line. Your own profiles are never edited.
 
 Everything here only touches files inside the slicers' per-user settings
 folders and ~/.lokwalls. Standard library only.
@@ -26,9 +26,8 @@ import time
 from collections import OrderedDict
 
 from flatlock import engine as fl_engine
-from shiftlok import engine as sl_engine
 
-from . import __version__, lock
+from . import __version__
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -40,8 +39,6 @@ PLUGIN_SRC = os.path.join(ROOT, "cura_plugin", PLUGIN_NAME)
 ENGINE_FILES = (
     (os.path.join(HERE, "run.py"), "lokwalls.py"),
     (os.path.join(ROOT, "flatlock", "engine.py"), "flatlock_engine.py"),
-    (os.path.join(ROOT, "shiftlok", "engine.py"), "shiftlok_engine.py"),
-    (os.path.join(HERE, "lock.py"), "lokwalls_lock.py"),
     (os.path.join(ROOT, "pinlok", "engine.py"), "pinlok_engine.py"),
 )
 PLUGIN_FILES = ("__init__.py", "LoKWallsPlugin.py", "plugin.json",
@@ -49,20 +46,20 @@ PLUGIN_FILES = ("__init__.py", "LoKWallsPlugin.py", "plugin.json",
                 "EpoxyLoKPart.py", "ControlPanel.py", "ControlPanel.qml", "ToolButtonPanel.qml", "epoxylok.svg")
 # Cura's own package installer puts a plug-in at plugins/<id>/<id>/ and records it in
 # packages.json; that record is what Marketplace > Manage lists. We do the same.
-PLUGIN_COPIES = ENGINE_FILES[1:] + tuple(      # the plug-in needs the engines and the lock,
+PLUGIN_COPIES = ENGINE_FILES[1:] + tuple(      # the plug-in needs the engines
     (os.path.join(ROOT, "epoxylok", n), os.path.join("epoxylok", n))   # and the EpoxyLoK engine
     for n in ("__init__.py", "engine.py", "cura_adapter.py"))
 
 # Every post-processing line we write contains this word; nothing else is ever touched.
 MARK = "lokwalls"
-# The separate FlatLock and Shift-LoK apps (older, standalone). Profiles that call them
+# The separate, older FlatLock, Shift-LoK and FlatLock + PinLoK apps. Profiles that call them
 # are not copied: one wall pattern per file.
-FOREIGN = ("flatlock", "shiftlok")
+FOREIGN = ("flatlock", "shiftlok", "flatlock-pinlok")
 
 
 class Pattern(object):
     def __init__(self, key, name, suffix, min_walls, why, prusa=None, orca=None):
-        self.key = key              # "flat", "shift" or "pins": what --pattern says
+        self.key = key              # "flat" or "pins": what --pattern says
         self.name = name
         self.suffix = suffix
         self.min_walls = min_walls
@@ -76,14 +73,15 @@ class Pattern(object):
 
 FLAT = Pattern("flat", "FlatLock", " + FlatLock", 4,
                "so that FlatLock has inner walls to work with")
-SHIFT = Pattern("shift", "Shift-LoK", " + Shift-LoK", 3,
-                "so that a raised wall has a flat wall on both sides")
 PINS = Pattern("pins", "PinLoK", " + PinLoK", 1,
                "so the infill leaves gaps the pins can fill",
                prusa={"fill_pattern": "grid", "fill_density": "35%"},
                orca={"sparse_infill_pattern": "grid", "sparse_infill_density": "35%"})
-PATTERNS = (FLAT, SHIFT, PINS)
-SUFFIXES = tuple(p.suffix for p in PATTERNS)
+PATTERNS = (FLAT, PINS)
+# "+ Shift-LoK" copies made by earlier private test builds: never made now, but Remove and
+# Check still recognise them so they can be cleaned up.
+OLD = Pattern("shift", "old Shift-LoK test", " + Shift-LoK", 1, "")
+SUFFIXES = tuple(p.suffix for p in PATTERNS + (OLD,))
 
 FLAT_INI = """# FlatLock settings for PrusaSlicer and OrcaSlicer ('+ FlatLock' profiles).
 # (Cura has its own settings in the Walls section.)
@@ -101,25 +99,6 @@ surface_protection = {surface}
 
 # Print fat walls slower so the hot end is never asked for more plastic per second.
 slow_fat_beads = {slow}
-
-# First layer that may be changed.
-start_layer = {start}
-"""
-
-SHIFT_INI = """# Shift-LoK settings for PrusaSlicer and OrcaSlicer ('+ Shift-LoK' profiles).
-# (Cura has its own settings in the Walls section.)
-# Run the installer again to change these, or edit this file: it is read every time you export.
-
-# on / off switch for Shift-LoK
-enabled = {enabled}
-
-# Which inner walls are printed half a layer higher, counting inwards from the outer wall:
-#   odd  = walls 1, 3, 5 ...  (default; works with 2 or more walls)
-#   even = walls 2, 4, 6 ...  (the wall behind the surface stays flat; needs 3 or more walls)
-raised_walls = {walls}
-
-# Print the thick first bead of each raised wall slower so the hot end keeps up.
-slow_thick_beads = {slow}
 
 # First layer that may be changed.
 start_layer = {start}
@@ -144,20 +123,15 @@ mode = potato
 # zone_width = 5
 """
 
-README = """FlatLock + Shift-LoK {version} - installed {when}
+README = """LoK Walls {version} - installed {when}
 
 lokwalls.py          the program PrusaSlicer / OrcaSlicer run on every export
-                     ("--pattern flat" = FlatLock, "--pattern shift" = Shift-LoK)
+                     ("--pattern flat" = FlatLock, "--pattern pins" = PinLoK)
 flatlock_engine.py   FlatLock
-shiftlok_engine.py   Shift-LoK (only runs once it has been unlocked)
-lokwalls_lock.py     the Shift-LoK lock
-pinlok_engine.py     PinLoK pinned infill ("--pattern pins")
+pinlok_engine.py     PinLoK pinned infill
 pinlok.ini           PinLoK settings: potato / balanced / performance (plain text, safe to edit)
 flatlock.ini         FlatLock settings (plain text, safe to edit)
-shiftlok.ini         Shift-LoK settings (plain text, safe to edit)
-unlock.json          only there once Shift-LoK has been unlocked
 flatlock.log         one line per export saying what was done
-shiftlok.log         the same for Shift-LoK
 pinlok.log           the same for PinLoK
 
 Run the installer again and press Remove to uninstall.
@@ -187,7 +161,11 @@ def _home(env):
 
 
 def data_dir(env=None):
-    return lock.data_dir(env)
+    """The LoK Walls settings folder: ~/.lokwalls (LOKWALLS_HOME changes it)."""
+    env = os.environ if env is None else env
+    if env.get("LOKWALLS_HOME"):
+        return env["LOKWALLS_HOME"]
+    return os.path.join(_home(env), ".lokwalls")
 
 
 def _roots(env, platform, linux_kind):
@@ -278,27 +256,13 @@ def write_flat_ini(folder, settings):
     return path
 
 
-def write_shift_ini(folder, settings):
-    path = os.path.join(folder, "shiftlok.ini")
-    text = SHIFT_INI.format(enabled="yes" if settings.enabled else "no", walls=settings.raise_walls,
-                            slow="yes" if settings.slow_thick else "no",
-                            start=_start(path, sl_engine.load_settings))
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    return path
-
-
 def saved_settings(env=None):
-    """(FlatLock settings, Shift-LoK settings) from an earlier install, or the defaults."""
-    folder = data_dir(env)
-    out = []
-    for name, eng in (("flatlock.ini", fl_engine), ("shiftlok.ini", sl_engine)):
-        path = os.path.join(folder, name)
-        try:
-            out.append(eng.load_settings(path) if os.path.isfile(path) else eng.Settings())
-        except Exception:
-            out.append(eng.Settings())
-    return tuple(out)
+    """FlatLock settings from an earlier install, or the defaults."""
+    path = os.path.join(data_dir(env), "flatlock.ini")
+    try:
+        return fl_engine.load_settings(path) if os.path.isfile(path) else fl_engine.Settings()
+    except Exception:
+        return fl_engine.Settings()
 
 
 def saved_pin_mode(env=None):
@@ -349,21 +313,21 @@ def _copy_checked(pairs):
     return bad
 
 
-def install_engine(folder, flat_settings, shift_settings, env=None, pin_mode=None):
-    """Copy the runner, both engines, the lock and the settings into `folder`.
+def install_engine(folder, flat_settings, env=None, pin_mode=None):
+    """Copy the runner, both engines and the settings into `folder`.
     Returns the runner's path."""
     os.makedirs(folder, exist_ok=True)
     bad = _copy_checked([(src, os.path.join(folder, name)) for src, name in ENGINE_FILES])
     if bad:
         raise IOError("%s was not copied correctly" % ", ".join(bad))
     write_flat_ini(folder, flat_settings)
-    write_shift_ini(folder, shift_settings)
+    for old in OLD_FILES:                       # left by earlier private test builds
+        if os.path.isfile(os.path.join(folder, old)):
+            os.remove(os.path.join(folder, old))
     pin_ini = os.path.join(folder, "pinlok.ini")
     if pin_mode or not os.path.isfile(pin_ini):     # only rewritten when a mode was chosen
         with open(pin_ini, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(PIN_INI.replace("mode = potato", "mode = %s" % (pin_mode or "potato")))
-    if os.path.abspath(folder) != os.path.abspath(data_dir(env)):
-        lock.copy_state(folder, env)            # a Flatpak slicer cannot see ~/.lokwalls
     with open(os.path.join(folder, "lokwalls-readme.txt"), "w", encoding="utf-8") as fh:
         fh.write(README.format(version=__version__, when=time.strftime("%Y-%m-%d %H:%M")))
     return os.path.join(folder, "lokwalls.py")
@@ -389,7 +353,7 @@ def pattern_of(command):
     text = str(command).lower()
     if MARK not in text:
         return None
-    for pattern in PATTERNS:
+    for pattern in PATTERNS + (OLD,):
         if re.search(r"--pattern[ =]%s\b" % pattern.key, text):
             return pattern
     return None
@@ -413,9 +377,9 @@ def _package_info(sdk):
     return OrderedDict([
         ("package_id", PLUGIN_NAME),
         ("package_type", "plugin"),
-        ("display_name", "FlatLock + Shift-LoK"),
-        ("description", "Interlocking inner walls: FlatLock (fat and thin walls) and Shift-LoK "
-                        "(half-layer staggered walls, locked until ADDMAN gives permission)."),
+        ("display_name", "LoK Walls"),
+        ("description", "FlatLock fat and thin inner walls, PinLoK pinned infill and EpoxyLoK "
+                        "tubes to fill with epoxy after printing. Work in progress."),
         ("package_version", __version__.split("-")[0]),
         ("sdk_version", sdk),
         ("website", "https://github.com/The-Dorkknight/lokwalls"),
@@ -534,18 +498,15 @@ def install_cura(target, log, env=None):
     if not register_cura(target):
         log("%s: the plug-in files are in place, but Cura's packages.json could not be read, so the "
             "plug-in will not be listed under Marketplace > Manage. It should still load." % target.label)
-    unlocked = lock.copy_state(dest, env)
     log("%s: plug-in installed and checked (%d files, listed in Cura's package record). Restart Cura, "
-        "then set Walls > Interlocking Wall Pattern." % (target.label, len(pairs) + (1 if unlocked else 0)))
+        "then set Walls > Interlocking Wall Pattern." % (target.label, len(pairs)))
     log("   It also shows under Marketplace > Manage Installed Plugins, and in the Extensions menu.")
-    if not unlocked:
-        log("   (Shift-LoK is locked, so Cura will only offer FlatLock for now.)")
     log("   EpoxyLoK: its tool-bar icon shows once a model is loaded; the Extensions > %s menu "
-        "also opens its control panel." % "FlatLock + Shift-LoK")
+        "also opens its control panel." % "LoK Walls")
     if os.path.isdir(os.path.join(target.path, "plugins", "EpoxyLoK")):
         log("   Note: the separate EpoxyLoK plug-in is also installed in this Cura. Both share the same "
             "settings; you will see two EpoxyLoK icons. Remove one if that is confusing.")
-    for old in ("FlatLock", "ShiftLoK"):
+    for old in ("FlatLock", "ShiftLoK"):            # the older separate plug-ins
         if os.path.isdir(os.path.join(target.path, "plugins", old)):
             log("   Note: the separate %s plug-in is also installed in this Cura. It works on its "
                 "own; switch it off there if you use the pattern setting here, so only one runs."
@@ -729,14 +690,14 @@ def _tag(name):
 
 def _write_prusa_preset(path, data):
     with open(path, "w", encoding="utf-8", errors="surrogateescape", newline="\n") as fh:
-        fh.write("# generated by FlatLock + Shift-LoK %s on %s\n" % (__version__, time.strftime("%Y-%m-%d %H:%M:%S")))
+        fh.write("# generated by LoK Walls %s on %s\n" % (__version__, time.strftime("%Y-%m-%d %H:%M:%S")))
         for key, value in data.items():
             fh.write("%s = %s\n" % (key, value))
 
 
 def _kept_note(target, name, scripts):
     if _foreign(scripts):
-        return ("%s: left '%s' alone: it was made by the separate FlatLock or Shift-LoK app. "
+        return ("%s: left '%s' alone: it was made by an older separate app (FlatLock, Shift-LoK or FlatLock + PinLoK). "
                 "Remove it with that app's installer if you want this one to make it."
                 % (target.label, name))
     return "%s: left your own profile '%s' alone (it does not call LoK Walls)." % (target.label, name)
@@ -852,9 +813,8 @@ def _report(target, made, kept, log, slicer, kind, walls_word):
             else:
                 log("   (New copies use Grid infill at 35%, so the infill leaves gaps the pins can fill.)")
     if any(made.values()):
-        log("   Restart %s and pick a '+ FlatLock'%s%s %s profile to use it." % (
-            slicer, ", '+ Shift-LoK'" if made.get("shift") else "",
-            " or '+ PinLoK'" if made.get("pins") else "", kind))
+        log("   Restart %s and pick a '+ FlatLock'%s %s profile to use it." % (
+            slicer, " or '+ PinLoK'" if made.get("pins") else "", kind))
     else:
         log("%s: found no %s profile to copy. Open %s once, pick your printer, "
             "then run this installer again." % (target.label, kind, slicer))
@@ -1136,19 +1096,19 @@ def uninstall_orca(target, log):
 # Everything at once
 # --------------------------------------------------------------------------
 
+# Files of earlier private test builds, removed on Install and Remove.
+OLD_FILES = ("shiftlok_engine.py", "lokwalls_lock.py", "shiftlok.ini", "shiftlok.log", "shiftlok.log.old",
+             "unlock.json")
 OUR_FILES = tuple(name for _src, name in ENGINE_FILES) + (
-    "flatlock.ini", "shiftlok.ini", "pinlok.ini", "flatlock.log", "flatlock.log.old", "shiftlok.log",
-    "shiftlok.log.old", "pinlok.log", "pinlok.log.old", "lokwalls-readme.txt")
-# unlock.json is deliberately NOT in this list: the unlock is permanent, so removing the
-# app from the slicers keeps it in ~/.lokwalls (delete that file by hand to lock again).
+    "flatlock.ini", "pinlok.ini", "flatlock.log", "flatlock.log.old", "pinlok.log", "pinlok.log.old",
+    "lokwalls-readme.txt") + OLD_FILES
 
 
-def _remove_engine(folder, keep_unlock=True):
+def _remove_engine(folder):
     """Remove only the files we put there; the folder goes only if that empties it."""
     if not os.path.isfile(os.path.join(folder, "lokwalls.py")):
         return False
-    names = OUR_FILES if keep_unlock else OUR_FILES + (lock.STATE_FILE,)
-    for name in names:
+    for name in OUR_FILES:
         path = os.path.join(folder, name)
         if os.path.isfile(path):
             os.remove(path)
@@ -1158,17 +1118,16 @@ def _remove_engine(folder, keep_unlock=True):
     try:
         os.rmdir(folder)
     except OSError:
-        pass                                    # something else is in there (unlock.json): leave it
+        pass                                    # something else is in there: leave it
     return True
 
 
 PIN_MODES = ("potato", "balanced", "performance")
 
 
-def install(targets, flat_settings, shift_settings, log, env=None, pin_mode=None):
+def install(targets, flat_settings, log, env=None, pin_mode=None):
     """Install into the given targets. Returns the number that worked."""
     env = os.environ if env is None else env
-    unlocked = lock.is_unlocked(env=env)
     ok = 0
     for target in targets:
         try:
@@ -1176,11 +1135,8 @@ def install(targets, flat_settings, shift_settings, log, env=None, pin_mode=None
                 ok += 1 if install_cura(target, log, env) else 0
                 continue
             folder, python = engine_location(target, env)
-            script = install_engine(folder, flat_settings, shift_settings, env, pin_mode)
-            commands = [(FLAT, command_for(python, script, FLAT))]
-            if unlocked:
-                commands.append((SHIFT, command_for(python, script, SHIFT)))
-            commands.append((PINS, command_for(python, script, PINS)))
+            script = install_engine(folder, flat_settings, env, pin_mode)
+            commands = [(FLAT, command_for(python, script, FLAT)), (PINS, command_for(python, script, PINS))]
             if target.kind == "prusa":
                 made = install_prusa(target, commands, log)
             else:
@@ -1191,28 +1147,9 @@ def install(targets, flat_settings, shift_settings, log, env=None, pin_mode=None
                     "This route is untested.)" % folder)
         except Exception as exc:
             log("%s: FAILED - %r" % (target.label, exc))
-    if not unlocked and any(t.kind != "cura" for t in targets):
-        log("Shift-LoK is locked, so only '+ FlatLock' and '+ PinLoK' profiles were made. Unlock it and press "
-            "Install again to add '+ Shift-LoK' profiles.")
     if any(t.kind != "cura" and not t.flatpak for t in targets):
         log("Settings saved in %s" % data_dir(env))
     return ok
-
-
-def spread_unlock(targets, env=None):
-    """After unlocking: copy unlock.json into every installed Cura plug-in and Flatpak
-    engine folder, which may not be able to see ~/.lokwalls. Returns how many."""
-    count = 0
-    for target in targets:
-        if target.kind == "cura":
-            folder = plugin_dir(target)
-        elif target.flatpak:
-            folder = engine_location(target, env)[0]
-        else:
-            continue
-        if os.path.isfile(os.path.join(folder, "lokwalls_lock.py")) and lock.copy_state(folder, env):
-            count += 1
-    return count
 
 
 def uninstall(targets, log, env=None, platform=None):
@@ -1227,7 +1164,7 @@ def uninstall(targets, log, env=None, platform=None):
             else:
                 count += 1 if uninstall_orca(target, log) else 0
             if target.flatpak and target.kind != "cura":
-                _remove_engine(os.path.join(target.path, "lokwalls"), keep_unlock=False)
+                _remove_engine(os.path.join(target.path, "lokwalls"))
         except Exception as exc:
             log("%s: FAILED - %r" % (target.label, exc))
     # The shared engine stays for as long as any profile anywhere still calls it.
@@ -1245,11 +1182,9 @@ def uninstall(targets, log, env=None, platform=None):
             log("Kept %s because %s still use%s it." % (folder, " and ".join(still), "s" if len(still) == 1 else ""))
         elif _remove_engine(folder):
             log("Removed the engines from %s" % folder)
-            if lock.is_unlocked(env=env):
-                log("   (The Shift-LoK unlock stays in %s, so you do not need the code again.)" % folder)
             count += 1
     if not count:
-        log("Nothing to remove: FlatLock + Shift-LoK was not installed.")
+        log("Nothing to remove: LoK Walls was not installed.")
     return count
 
 
@@ -1258,10 +1193,9 @@ def describe(target):
     if target.kind == "cura":
         if _version_key(os.path.basename(target.path)) < (5, 0):
             return "too old (needs Cura 5.0 or newer)"
-        return "adds an Interlocking Wall Pattern setting and a Pinned Infill switch to Walls"
+        return "adds FlatLock and PinLoK to Walls, and the EpoxyLoK tool-bar icon"
     name = "print" if target.kind == "prusa" else "process"
-    return "adds '+ FlatLock', '+ PinLoK'%s copies of your %s profiles" % (
-        " and '+ Shift-LoK'" if lock.is_unlocked() else "", name)
+    return "adds '+ FlatLock' and '+ PinLoK' copies of your %s profiles" % name
 
 
 def _last_line(path):
@@ -1292,14 +1226,13 @@ def status(target, env=None):
                 text = fh.read(4000)
             match = re.search(r'__version__ = "([^"]+)"', text)
             version = match.group(1) if match else "?"
-            if not os.path.isfile(os.path.join(folder, "shiftlok_engine.py")):
+            if not os.path.isfile(os.path.join(folder, "pinlok_engine.py")):
                 raise OSError
         except OSError:
             return "plug-in folder is incomplete: press Install again"
-        shift = "Shift-LoK unlocked" if lock.is_unlocked([folder], env) else "Shift-LoK locked"
-        listed = "" if registered(target) else ", NOT in Cura's package record (press Install again)"
+        listed = "" if registered(target) else " (NOT in Cura's package record: press Install again)"
         state, detail = cura_load_state(target)
-        head = "plug-in %s is in place (%s%s)" % (version, shift, listed)
+        head = "plug-in %s is in place%s" % (version, listed)
         if state == "never":
             return head + "; Cura has not loaded it yet (start Cura, then Check)"
         if state == "unsure":
@@ -1312,20 +1245,20 @@ def status(target, env=None):
             detail[0], detail[1])
     lister = _prusa_profiles if target.kind == "prusa" else _orca_profiles
     flat = lister(target, FLAT)
-    shift = lister(target, SHIFT)
+    old = lister(target, OLD)
     pins = lister(target, PINS)
-    if not flat and not shift and not pins:
+    if not flat and not old and not pins:
         return "not installed"
     folder, _python = engine_location(target, env)
     if not os.path.isfile(os.path.join(folder, "lokwalls.py")):
         return "%d profiles call LoK Walls but the engines are missing: press Install again" % (
-            len(flat) + len(shift) + len(pins))
-    text = "%d '+ FlatLock', %d '+ Shift-LoK' and %d '+ PinLoK' profiles, engines in place" % (
-        len(flat), len(shift), len(pins))
-    if shift and not lock.is_unlocked([folder], env):
-        text += " (but Shift-LoK is locked, so those profiles will refuse to run)"
+            len(flat) + len(old) + len(pins))
+    text = "%d '+ FlatLock' and %d '+ PinLoK' profiles, engines in place" % (len(flat), len(pins))
+    if old:
+        text += " (and %d '+ Shift-LoK' copies from an old test build: they no longer work, press Remove " \
+                "then Install)" % len(old)
     last = []
-    for name in ("flatlock.log", "shiftlok.log", "pinlok.log"):
+    for name in ("flatlock.log", "pinlok.log"):
         line = _last_line(os.path.join(folder, name))
         if line:
             last.append(line[:19])

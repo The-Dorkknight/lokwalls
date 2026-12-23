@@ -2,18 +2,17 @@
 # Licensed under the PolyForm Noncommercial License 1.0.0. No warranty.
 #
 # WORK IN PROGRESS: MANY FEATURES MAY BE BROKEN. Not yet proven on a real printer.
-"""FlatLock + Shift-LoK for Cura.
+"""LoK Walls for Cura.
 
 Adds an 'Interlocking Wall Pattern' setting (and the settings that go with each
 pattern) to the Walls section. When a pattern is chosen, the inner walls in the
 G-code are rewritten at the moment it is saved, sent or printed.
 
   FlatLock   neighbouring inner walls alternate fat and thin, swapping every layer
-  Shift-LoK  every other inner wall half a layer higher, like brickwork. Locked
-             until ADDMAN gives permission (see lokwalls_lock.py); it only
-             appears in the list once it has been unlocked in the installer.
   PinLoK     a separate switch: plastic pushed down into the open gaps of Grid
              infill every few layers ("pins"), so the infill holds across layers.
+  EpoxyLoK   its own tool-bar icon and control panel (EpoxyLoKPart.py): tubes left
+             in the part to fill with epoxy after printing.
 """
 from collections import OrderedDict
 
@@ -26,16 +25,13 @@ from UM.Settings.DefinitionContainer import DefinitionContainer
 from UM.Settings.SettingDefinition import SettingDefinition
 
 from . import flatlock_engine as fl
-from . import lokwalls_lock as lock
 from . import pinlok_engine as pl
-from . import shiftlok_engine as sl
 from .EpoxyLoKPart import EpoxyLoKPart, EpoxyLoKTool  # noqa: F401  (EpoxyLoKTool is registered in __init__)
 
-APP = "FlatLock + Shift-LoK"
+APP = "LoK Walls"
 CATEGORY = "shell"          # the "Walls" section
 PATTERN = "lokwalls_pattern"
 FLAT_KEYS = ("lokwalls_fl_amplitude", "lokwalls_fl_surface", "lokwalls_fl_slow")
-SHIFT_KEYS = ("lokwalls_sl_walls", "lokwalls_sl_slow")
 PINS = "lokwalls_pins"
 
 
@@ -43,19 +39,9 @@ class LoKWallsPlugin(Extension):
     def __init__(self):
         super().__init__()
         self._application = Application.getInstance()
-        # Read once, when Cura starts: unlocking needs a Cura restart to show Shift-LoK.
-        self._unlocked = lock.is_unlocked()
         common = {"settable_per_mesh": False, "settable_per_extruder": False,
                   "settable_per_meshgroup": False}
         options = OrderedDict([("off", "Off"), ("flatlock", "FlatLock (fat and thin walls)")])
-        if self._unlocked:
-            options["shiftlok"] = "Shift-LoK (half-layer staggered walls)"
-            shift_note = ("Shift-LoK prints every other inner wall half a layer higher than its "
-                          "neighbours, so the walls overlap like bricks; those walls move to the end "
-                          "of each layer. Needs 2 or more walls.")
-        else:
-            shift_note = ("Shift-LoK (half-layer staggered walls) is locked: %s Unlock it in the "
-                          "FlatLock + Shift-LoK installer, then restart Cura." % lock.LOCKED_TEXT)
         self._settings = OrderedDict()
         self._settings[PATTERN] = dict(common, **{
             "label": "Interlocking Wall Pattern",
@@ -63,7 +49,7 @@ class LoKWallsPlugin(Extension):
                            "so that they key into each other; the outer wall is never changed. "
                            "FlatLock makes neighbouring inner walls alternately fat and thin and "
                            "swaps them every layer; layer height stays the same and no tool path "
-                           "moves. Needs 3 or more walls. " + shift_note + " The change is made "
+                           "moves. Needs 3 or more walls. The change is made "
                            "when the G-code is saved or sent, so the Preview does not show it.",
             "type": "enum",
             "options": options,
@@ -101,29 +87,6 @@ class LoKWallsPlugin(Extension):
             "default_value": True,
             "enabled": flat_on,
         })
-        if self._unlocked:
-            shift_on = "%s == 'shiftlok'" % PATTERN
-            self._settings["lokwalls_sl_walls"] = dict(common, **{
-                "label": "Shift-LoK Raised Walls",
-                "description": "Which inner walls are raised, counting inwards from the outer wall. "
-                               "'1, 3, 5' raises the wall right behind the surface and works with 2 or "
-                               "more walls. '2, 4, 6' keeps the wall behind the surface flat, which is "
-                               "kinder to the surface finish, and needs 3 or more walls.",
-                "type": "enum",
-                "options": OrderedDict([("odd", "Walls 1, 3, 5 ..."), ("even", "Walls 2, 4, 6 ...")]),
-                "default_value": "odd",
-                "enabled": shift_on,
-            })
-            self._settings["lokwalls_sl_slow"] = dict(common, **{
-                "label": "Shift-LoK Slow Thick Beads",
-                "description": "The first bead of a raised wall is one and a half layers thick. Print "
-                               "it slower so the hot end is never asked for more plastic per second "
-                               "than Cura planned.",
-                "type": "bool",
-                "default_value": True,
-                "enabled": shift_on,
-            })
-
         self._settings[PINS] = dict(common, **{
             "label": "Pinned Infill (PinLoK)",
             "description": "EXPERIMENTAL, not yet proven on a real printer. Every few layers the nozzle "
@@ -157,7 +120,6 @@ class LoKWallsPlugin(Extension):
         # EpoxyLoK: tubes to fill with epoxy after printing, with its own control panel
         self.epoxy = EpoxyLoKPart(fl.__version__)
         self.epoxy.menu(self)
-        self.addMenuItem("Shift-LoK: patent notice", self._shift_notice)
         self.addMenuItem("About", self._about)
 
     # ---- settings ----------------------------------------------------------
@@ -196,7 +158,7 @@ class LoKWallsPlugin(Extension):
 
     def _onEngineCreated(self):
         # Show the new settings without the user having to hunt for them (once per key,
-        # so the Shift-LoK settings also appear the first time after unlocking).
+        # so settings added by a later version also appear once).
         try:
             prefs = self._application.getPreferences()
             prefs.addPreference("lokwalls/keys_made_visible", "")
@@ -221,10 +183,10 @@ class LoKWallsPlugin(Extension):
         if prefs.getValue("lokwalls/intro_shown"):
             return
         prefs.setValue("lokwalls/intro_shown", True)
-        Message("Open the print settings and look in Walls for 'Interlocking Wall Pattern' (or search "
-                "for 'wall pattern'). FlatLock is available now; Shift-LoK is %s. There is also an "
-                "Extensions > %s menu." % ("unlocked" if self._unlocked else "locked until you enter "
-                "the code in the installer", APP), title="%s is installed" % APP, lifetime=30).show()
+        Message("Open the print settings and look in Walls for 'Interlocking Wall Pattern' and "
+                "'Pinned Infill' (or search for 'lok'). EpoxyLoK has its own icon in the tool bar once a "
+                "model is loaded. There is also an Extensions > %s menu." % APP,
+                title="%s is installed" % APP, lifetime=30).show()
 
     def _stack(self):
         return self._application.getGlobalContainerStack()
@@ -232,19 +194,12 @@ class LoKWallsPlugin(Extension):
     def _about(self):
         Message("%s %s (Built %s) - WORK IN PROGRESS, many features may be broken.\n"
                 "FlatLock: fat and thin interlocking walls.\n"
-                "Shift-LoK: half-layer staggered walls (%s).\n"
+                "PinLoK: pinned infill.\n"
+                "EpoxyLoK: tubes to fill with epoxy after printing.\n"
                 "Copyright Matthew Armstrong (https://github.com/The-Dorkknight).\n"
                 "PolyForm Noncommercial License 1.0.0. No warranty: watch your first prints."
-                % (APP, fl.__version__, fl.__build_date__,
-                   "unlocked" if lock.is_unlocked() else "locked"),
+                % (APP, fl.__version__, fl.__build_date__),
                 title="About %s" % APP, lifetime=0).show()
-
-    def _shift_notice(self):
-        if lock.is_unlocked():
-            Message(lock.splash_text(), title=lock.SPLASH_TITLE, lifetime=0).show()
-        else:
-            Message("%s\n\n%s\n%s" % (lock.LOCKED_TEXT, lock.CODE_TEXT, lock.GET_CODE_TEXT),
-                    title=lock.LOCKED_TITLE, lifetime=0).show()
 
     # ---- G-code --------------------------------------------------------------
 
@@ -261,14 +216,6 @@ class LoKWallsPlugin(Extension):
         s.amplitude = float(stack.getProperty("lokwalls_fl_amplitude", "value")) / 100.0
         s.first_wall_scale = fl.SURFACE_PRESETS.get(str(stack.getProperty("lokwalls_fl_surface", "value")), 0.5)
         s.slow_fat = bool(stack.getProperty("lokwalls_fl_slow", "value"))
-        self._measure(s, stack)
-        return s.validate()
-
-    def _shift_settings(self, stack):
-        s = sl.Settings()
-        walls = str(stack.getProperty("lokwalls_sl_walls", "value"))
-        s.raise_walls = walls if walls in sl.WALL_CHOICES else "odd"
-        s.slow_thick = bool(stack.getProperty("lokwalls_sl_slow", "value"))
         self._measure(s, stack)
         return s.validate()
 
@@ -289,7 +236,7 @@ class LoKWallsPlugin(Extension):
         try:
             pattern = str(stack.getProperty(PATTERN, "value"))
             pins = bool(stack.getProperty(PINS, "value"))
-            if pattern not in ("flatlock", "shiftlok"):
+            if pattern != "flatlock":           # ("shiftlok" from an old test build: not in this version)
                 pattern = None
             if pattern is None and not pins:
                 return
@@ -302,15 +249,9 @@ class LoKWallsPlugin(Extension):
             if not gcode_list:
                 return
             texts = []
-            if pattern == "shiftlok" and not lock.is_unlocked():
-                Message("Shift-LoK is locked, so the walls are exactly as Cura made them.\n%s"
-                        % lock.LOCKED_TEXT, title="Shift-LoK", lifetime=0).show()
-                pattern = None
             if pattern:
-                engine = fl if pattern == "flatlock" else sl
-                title = "FlatLock" if pattern == "flatlock" else "Shift-LoK"
-                settings = self._flat_settings(stack) if engine is fl else self._shift_settings(stack)
-                new_list, stats = engine.process_chunks(gcode_list, settings)
+                title = "FlatLock"
+                new_list, stats = fl.process_chunks(gcode_list, self._flat_settings(stack))
                 if not stats.already:
                     gcode_list = new_list
                     texts.append(stats.human())
@@ -327,7 +268,7 @@ class LoKWallsPlugin(Extension):
             for text in texts:
                 Logger.log("i", text)
             Message("\n".join(texts), title=APP, lifetime=10).show()
-        except (fl.FlatLockError, sl.ShiftLokError, pl.PinLokError) as exc:
+        except (fl.FlatLockError, pl.PinLokError) as exc:
             Logger.log("w", "%s: %s" % (title, exc))
             Message("%s\n\nThe G-code is exactly as Cura made it." % exc, title=title, lifetime=0).show()
         except Exception as exc:

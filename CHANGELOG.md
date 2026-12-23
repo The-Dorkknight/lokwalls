@@ -1,70 +1,86 @@
 # Changelog
 
-All notable changes to LoK Walls (FlatLock + Shift-LoK). Versions follow [Semantic Versioning](https://semver.org/).
+All notable changes to LoK Walls. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.2.0-wip] - 2026-10-08
+## [0.3.0-wip] - 2026-12-23
 
-**Private test build. Work in progress: many features may be broken. Not printed on a real printer. ADDMAN has not been asked about Shift-LoK yet.**
-
-### Added
-- **Research paper** "A Bonding Experience" in `paper/` (also published separately). PinLoK pin tops now end 1.5 / 2.5 layers below the nozzle (half-way through a layer), which tripled the simulated gain in a crack-running pull; PinLoK numbers corrected to one consistent simulation run.
-- **PinLoK** (pinned infill, 13 Oct 2026): every few layers plastic is pushed down into the open gaps of Grid infill, A and B halves taking turns. Modes potato (default: small quick pins for stock printers), balanced and performance. Works in Cura (Walls > Pinned Infill), as "+ PinLoK" PrusaSlicer/OrcaSlicer profiles (Grid 35 %), from the runner (`--pattern pins`, or `--pins` after FlatLock/Shift-LoK) and by hand. Settings in `~/.lokwalls/pinlok.ini`. The viewer shows pins and checks them. [HOW_PINLOK_WORKS.md](HOW_PINLOK_WORKS.md).
-- FlatLock and Shift-LoK merged into one app: one installer, one Cura plug-in ("LoKWalls") with an *Interlocking Wall Pattern* drop-down, one runner for PrusaSlicer and OrcaSlicer (`--pattern flat|shift`). A file processed by one pattern is skipped by the other.
-- Shift-LoK lock: ships locked, unlocks permanently with a five-digit code (SHA-256 fingerprint only, nothing sent anywhere). Test code in this build only. Thank-you screen for ADDMAN shown once after unlocking. Courtesy lock, not protection.
-- Cura plug-in installed as a proper Cura package (`plugins/LoKWalls/LoKWalls/` plus a `packages.json` record, backup kept once); stale remove/install entries cleared; older flat copies replaced; stricter **Check** (needs Cura's "Booting Cura took" after loading); one-time message in Cura saying where the setting is.
-- Installer: "+ FlatLock" and "+ Shift-LoK" profile copies, profiles from the older separate apps left alone, unlock from the window or `--unlock`.
-- G-code viewer (`view.py`, `lokwalls/viewer.py`, `lokwalls/gview.py`, [VIEWER.md](VIEWER.md)): 3D view, cut with a plane at any angle, cross-section of the beads, original-side-by-side, colour by feature / height / width / flow / speed / layer, self-checks and original-against-processed checks, runs the independent checkers. Launchers for Linux, Mac and Windows and a button in the installer.
-- RESEARCH.md, PUBLISHING.md, ADDMAN_LETTER.md (draft, unsent).
-- Strength-model explorations: `explore.py` (other stagger patterns), `squish.py` (Squish-LoK idea), `wide.py` (wide inner beads), `keylok.py` and `brittle.py` (Squish-KeyLoK); RESEARCH.md sections 10 to 12. ADDMAN letter rewritten (informal, individual, never charging for Shift-LoK).
-- 190 automated tests.
-
-### Added (23 Dec 2026, TEST15)
-- **EpoxyLoK tubes** (engine 0.3.1-wip from the separate EpoxyLoK project): upright holes to fill with epoxy or M3 rod after printing.
-  - **Cura:** part of the LoK Walls plug-in. Tool-bar icon (with an "Open control panel" button beside it) and Extensions menu entries open the standard movable, resizable control panel (panel version 2, with the click fix). Add tubes / Check slice / Remove tubes; settings shared with the stand-alone EpoxyLoK plug-in ("epoxylok/" preferences). The installer copies the engine into `epoxylok/` inside the plug-in, refuses an icon with `fill=` on its root `<svg>` (Cura would crash at start), and warns if the stand-alone EpoxyLoK is also installed. `tools/sync_engine.py` keeps the copies in step.
-  - **PrusaSlicer / OrcaSlicer:** **EpoxyLoK tubes…** in the installer, `epoxy.py` and `EpoxyLoK-*` launchers: a window that writes the model with its holes as a negative volume, as a PrusaSlicer project and as an OrcaSlicer project, plus the tubes STL and the plan, and checks the sliced G-code. Progress, running time and Cancel. Needs numpy.
-  - Tests: EpoxyLoK's 49 engine tests and 7 window tests in `tests/epoxylok`; real Cura 5.13.0 and 5.14.0 panel test through the LoK Walls installer (42 of 42 each); real CuraEngine 19 of 19; real PrusaSlicer 2.8.1 and OrcaSlicer 2.3.1 command lines 16 of 16 (tubed files pass, controls without tubes fail).
-- `pyproject.toml` now also lists the `pinlok` package (it was missing) and `epoxylok`.
-
-### Fixed (24 Oct 2026)
-- PinLoK sizes each pin by the real room under its opening; in leaning gaps (Cubic, Gyroid, Honeycomb ...) pins could otherwise have been bigger than the space below them. Never below the bed. Grid unchanged.
-
-### Added (24 Oct 2026)
-- Experimental PinLoK `zone` setting (all / rim / corners, `zone_width`), PrusaSlicer/OrcaSlicer only. In the model the gain falls at least as fast as the plastic saved.
-- Which infill pins best on real G-code (Grid or Triangles 30 to 35 %), and a correction: with perfectly touching beads pinned Grid is no stronger per gram than solid infill (RESEARCH.md 17.10).
-- RESEARCH.md section 17: 13 infill types, thermal mass, rim and corner pins, chamber shapes (incl. slanted and crossed bores), new prior art. Strength model: bending load, `pinzone.py`, `chambers.py`.
-
-### Fixed
-- PinLoK added no pins at all to OrcaSlicer files with object labels (Klipper `EXCLUDE_OBJECT`), because OrcaSlicer closes the label only after the next layer's marker. Pins now go straight after the label end when only harmless commands (fan, extruder reset, speed limits) came in between; anything else there (a pause, homing, an unknown macro) still means that layer gets no pins. Found while testing the public FlatLock + PinLoK app (23 Oct 2026), independently reviewed. New fixtures: Grid 35 % cubes from PrusaSlicer 2.8.1 and OrcaSlicer 2.3.1.
-- PinLoK's settings and log folder now follows its installed copy (a Flatpak slicer cannot see `~/.lokwalls`).
-- The viewer counts pins that come after the next layer's marker as belonging to the layer just printed.
+**Work in progress. Not printed. Every strength figure comes from a computer model.**
 
 ### Changed
-- Settings folder is now `~/.lokwalls`.
-- PATENTS.md and the README now describe Shift-LoK as locked pending ADDMAN's permission.
+- **One app.** LoK Walls now takes in the separate FlatLock + PinLoK app (PrusaSlicer and OrcaSlicer) and the EpoxyLoK Cura plug-in: one installer, one Cura plug-in ("LoKWalls"), one runner, one repository. Settings folder `~/.lokwalls`; Cura menu **Extensions > LoK Walls**.
+- **Half-layer staggered walls (Shift-LoK) are not in this app.** Its engine and all its settings are gone from the installer, the Cura plug-in and the runner. The technique is patented by ADDMAN ([PATENTS.md](PATENTS.md)). Nothing in LoK Walls changes the height of a bead; the G-code viewer now flags any raised bead.
+- The installer window has three cards: FlatLock, PinLoK and EpoxyLoK (with a button for the PrusaSlicer/OrcaSlicer tubes window).
+- Leftovers of earlier private test builds are cleaned up: Install removes their old engine files; Remove also takes out old "+ Shift-LoK" profile copies, and **Check** points them out. If such a profile is used anyway, the runner leaves the G-code exactly as the slicer made it and says why.
+- The G-code viewer, issue forms and docs come from the FlatLock + PinLoK app (made for a public release). The research notes keep everything, including the brick-layer runs the other ideas were measured against.
+
+### Added
+- `tools/cura_selftest/run.sh`: installs LoK Walls with its own installer into a throwaway Cura and slices a model with FlatLock and PinLoK.
+- `tools/strength_sim/infillcmp.py` and its results (from FlatLock + PinLoK).
+
+### Tested
+- 120 automated tests and 56 EpoxyLoK tests.
+- Real Cura 5.13.0 and 5.14.0: FlatLock and PinLoK applied on save (not twice on a second save, viewer checks pass, FlatLock's independent checker passes); EpoxyLoK panel 42 of 42 checks in each.
+- Real PrusaSlicer 2.8.1 command line with the installer's "+ FlatLock" and "+ PinLoK" profiles; EpoxyLoK project files in PrusaSlicer 2.8.1 and OrcaSlicer 2.3.1 (16 of 16 with controls).
 
 ### Known gaps
-- No real-world print, strength test or firmware test. FlatLock shows no strength gain in the model.
-- Profiles not tried inside the OrcaSlicer or PrusaSlicer windows; macOS, Windows, Flatpak untested; workflows never run.
+- No real print, strength test or firmware test. Cura with a real mouse; a drag straight after the EpoxyLoK panel opens; EpoxyLoK with FlatLock or PinLoK on one print; the slicers' windows; macOS, Windows, Flatpak; the GitHub workflows.
 
 ## Earlier, as separate apps
 
-FlatLock 0.1.1-wip was released separately before this merge. The Shift-LoK history follows.
+### EpoxyLoK (Cura plug-in) 0.3.1-wip - 2026-12-23
 
-### Shift-LoK 0.1.0-wip - 2026-10-06 - 2026-10-06
+The engine and the Cura control panel came from this separate project; it was first built into the private LoK Walls test builds the same day (Cura tool-bar icon, the standard movable, resizable control panel with the click fix, installer copies with a check for icons that would crash Cura, real-Cura tests in 5.13 and 5.14).
 
-First public proof of concept. **Work in progress: many features may be broken. Not yet printed on a real printer. Not offered for use in the United States ([PATENTS.md](PATENTS.md)).**
+### FlatLock + PinLoK 0.2.0-wip - 2026-12-23
 
-### Added
-- Engine that rewrites finished G-code so that every other inner wall is printed half a layer higher than its neighbours: raised walls are moved to the end of their layer, the first raised bead of a wall gets 1.5 times the plastic (and is slowed), the last gets half and ends the wall flat.
-- Reads G-code from Cura, PrusaSlicer and OrcaSlicer (including Bambu-style comments, relative and absolute extrusion, `G2`/`G3` arcs, firmware retraction, Klipper and Marlin "cancel object" markers).
-- Safety rules: outer wall never touched; only walls with the same wall straight below and above are raised; the nozzle is never lowered; raised walls keep the slicer's retraction, speed, acceleration and pressure-advance settings; the file is left untouched on any error or doubt; self-checks on wall length and plastic.
-- Cura 5 plug-in with three settings in the Walls section and an Extensions menu entry.
-- Installer (window and terminal) with double-click launchers for Linux, macOS and Windows. It installs the Cura plug-in, creates "+ Shift-LoK" profile copies for PrusaSlicer and OrcaSlicer, reads its own work back, and has Check and Remove buttons.
-- `tools/verify.py`, an independent checker with its own G-code reader (ten checks), `tools/crosssection.py` for drawings, `tools/cura_selftest` for an end-to-end test inside a real Cura, and `tools/strength_sim`, a strength model of the wall cross-section.
-- Automated tests, including G-code made by the three real slicers and one test for each fault an independent review found before release.
-- [PATENTS.md](PATENTS.md).
+**Work in progress. Not printed. Strength figures are simulated.**
 
-### Known gaps
-- No real-world print, strength test or firmware test.
-- Profiles not yet tried inside the OrcaSlicer or PrusaSlicer windows; macOS, Windows and Flatpak untested.
-- See "Known limitations" and "Tested and not tested" in the README.
+Added:
+- **EpoxyLoK tubes** (engine 0.3.1-wip from the separate EpoxyLoK project): a window (**EpoxyLoK tubes…** in the installer, `epoxy.py`, `EpoxyLoK-Linux.sh` / `-Mac.command` / `-Windows.bat`) that plans upright holes to fill with epoxy or M3 rod after printing, writes the model with the holes as negative volumes as a PrusaSlicer project and an OrcaSlicer project (plus the tubes STL and the plan), and checks the sliced G-code. Progress, running time and Cancel while it works. Needs numpy; without it, it says how to get it. [HOW_EPOXYLOK_WORKS.md](HOW_EPOXYLOK_WORKS.md).
+- `tests/epoxylok`: 56 tests (engine and window work), and `run_slicers.py`, which slices the project files with the real PrusaSlicer 2.8.1 and OrcaSlicer 2.3.1 command lines and checks them against controls without tubes (16 of 16 as expected).
+- EpoxyLoK patent notes for US users in [PATENTS.md](PATENTS.md#epoxylok-tubes).
+
+### FlatLock + PinLoK 0.1.1-wip - 2026-10-24
+
+**Work in progress. Not printed. Strength figures are simulated.**
+
+Fixed:
+- PinLoK sizes each pin by the real room under its opening (every spot of the opening has its own floor). In infill whose gaps lean or narrow lower down (Cubic, Gyroid, Honeycomb ...) pins could otherwise have been bigger than the space below them (Cubic 35 %: 3527 mm3 of pins before, 2827 now). The floor is never taken below the bed. Grid results are unchanged.
+
+Added:
+- Experimental `zone` setting: pins in all gaps (default), only near the walls (`rim`) or only near corners (`corners`), with `zone_width` in mm. In `pinlok.ini` or `--zone` / `--zone-width`. In the model the gain falls at least as fast as the plastic saved: see HOW_PINLOK_WORKS.md.
+- Research (RESEARCH.md section 10): which of 13 infill types leave room for pins and how much plastic they take; thermal-mass idea; rim and corner pins; pin chamber shapes (nail heads, funnel, slanted and crossed bores, sliding load); new prior art (TU Delft 2025 thesis, ORNL 2022 and 2023).
+- Strength model: bending load (`mode="bend"`), `pinzone.py` (where pins go) and `chambers.py` (chamber shapes), with results.
+- Which infill pins best, on real sliced G-code (`planes.py`, `realslice.py`): Grid or Triangles at 30 to 35 %. **Correction:** a model with perfectly touching beads finds pinned Grid no stronger per gram than solid infill; the earlier +21 to +27 % depends on rounded beads touching less than their full width. README and HOW_PINLOK_WORKS.md say so.
+- 2 new tests (110).
+
+### FlatLock + PinLoK 0.1.0-wip - 2026-10-23
+
+First release of this app. **Work in progress: many features may be broken. Not printed on a real printer. Every strength figure comes from a computer model.**
+
+Added:
+- **PinLoK** (pinned infill): every few layers plastic is pushed down into the open gaps of Grid infill, A and B halves taking turns, pin tops ending half-way through a layer. Modes potato (default, for stock printers), balanced and performance. Respects Klipper and Marlin cancel-object labels; refuses multi-extruder files and Bambu labels. [HOW_PINLOK_WORKS.md](HOW_PINLOK_WORKS.md).
+- **FlatLock** (fat and thin inner walls, swapping every layer). [HOW_FLATLOCK_WORKS.md](HOW_FLATLOCK_WORKS.md).
+- Installer for **PrusaSlicer and OrcaSlicer** (window and terminal, double-click launchers for Linux, macOS and Windows): makes "+ FlatLock" and "+ PinLoK" copies of your profiles, never edits your own, leaves profiles of the author's other apps alone. Settings and logs in `~/.lokwalls`.
+- One runner the slicers call: ``--pattern flat|pins`` (`--pattern flat --pins` runs both).
+- G-code viewer: 3D, cut at any angle, cross-section, pins shown as pink dots, checks of the processed file against the original. [VIEWER.md](VIEWER.md).
+- PinLoK strength model ([tools/strength_sim](tools/strength_sim/README.md)) and its results.
+- [RESEARCH.md](RESEARCH.md), [PATENTS.md](PATENTS.md); the full story is the paper [A Bonding Experience](https://github.com/The-Dorkknight/a-bonding-experience).
+- 108 automated tests, including real PrusaSlicer 2.8.1 and OrcaSlicer 2.3.1 Grid-infill files.
+
+Fixed (found while testing that release):
+- PinLoK added no pins at all to OrcaSlicer files with object labels (Klipper `EXCLUDE_OBJECT`), because OrcaSlicer closes the label only after the next layer has started. Pins now go straight after the label closes, as long as only harmless commands (fan, extruder reset, speed limits) came in between; anything else, such as a pause or homing in custom layer-change G-code, means that layer gets no pins. Reviewed independently.
+- PinLoK's settings and log folder now follows its installed copy (it used to look in a fixed folder, which a Flatpak slicer cannot see).
+- The viewer counts pins that come after the next layer's marker as belonging to the layer just printed.
+
+Known gaps:
+- No real-world print, strength test or firmware test. FlatLock shows no strength gain in the model.
+- Profiles not tried inside the OrcaSlicer or PrusaSlicer windows; macOS, Windows, Flatpak untested; workflows never run.
+
+### LoK Walls private test builds 0.2.0-wip - October to December 2026
+
+Not published. FlatLock and PinLoK in one Cura plug-in with an *Interlocking Wall Pattern* drop-down and a *Pinned Infill* switch, the installer with the Cura package record (`plugins/LoKWalls/LoKWalls/` and `packages.json`, never overwriting a damaged file, the **Check** button that wants "Booting Cura took"), the G-code viewer and the strength-model explorations now in `tools/strength_sim` (`explore.py`, `squish.py`, `wide.py`, `keylok.py`, `brittle.py`). These builds also carried a Shift-LoK engine, which this release leaves out.
+
+### FlatLock 0.1.1-wip
+
+FlatLock was first released on its own (separate app, same author, same licence). Its profiles are left alone by this installer.

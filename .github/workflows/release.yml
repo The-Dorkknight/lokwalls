@@ -31,17 +31,19 @@ jobs:
         run: |
           cd cura_plugin
           zip -r ../LoKWalls-cura-plugin.zip LoKWalls -x "*/__pycache__/*"
+          cd ..
+          python tools/build_curapackage.py --out .
       - name: Create pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
-          gh release create "$TAG" LoKWalls-cura-plugin.zip \
+          gh release create "$TAG" LoKWalls-cura-plugin.zip LoKWalls.curapackage \
             --prerelease \
             --title "LoK Walls $TAG (work in progress)" \
-            --notes "WORK IN PROGRESS: many features may be broken. Not yet printed on a real printer. Shift-LoK is locked and not offered for use in the United States without ADDMAN permission: read PATENTS.md first.
+            --notes "WORK IN PROGRESS: many features may be broken. Not yet printed on a real printer. Strength figures are simulated. US users: read PATENTS.md (EpoxyLoK) first.
 
           Download **Source code (zip)** below, unzip it and run the installer (see the README).
-          LoKWalls-cura-plugin.zip is only the Cura plug-in folder, for copying into Cura's plugins folder by hand.
+          LoKWalls.curapackage is the Cura plug-in alone: drag it onto a Cura window. LoKWalls-cura-plugin.zip is the same folder for copying by hand.
 
           See CHANGELOG.md for what is in this version."

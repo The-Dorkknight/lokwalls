@@ -11,8 +11,8 @@ Pick a model STL. The window plans the tubes and writes, next to the model:
                          in each slicer's own project format (see HOW_EPOXYLOK_WORKS.md)
 Then slice, and press "Check sliced G-code..." to see that every tube has its wall.
 
-The same file is used by LoK Walls and by FlatLock + PinLoK; only APP differs. In Cura use the
-EpoxyLoK control panel instead (tool-bar icon, or Extensions > FlatLock + Shift-LoK).
+In Cura use the
+EpoxyLoK control panel instead (tool-bar icon, or Extensions > LoK Walls).
 Needs numpy (the engine does). Without it the window says how to get it.
 """
 from __future__ import annotations
@@ -54,7 +54,7 @@ NUMPY_HELP = (
     "Linux Mint / Ubuntu / Debian:  sudo apt install python3-numpy\n"
     "Fedora:  sudo dnf install python3-numpy\n"
     "Windows or Mac:  py -3 -m pip install --user numpy   (Mac: python3 -m pip install --user numpy)\n\n"
-    "FlatLock, Shift-LoK and PinLoK themselves do not need it.")
+    "FlatLock and PinLoK themselves do not need it.")
 
 
 def engine_or_none():

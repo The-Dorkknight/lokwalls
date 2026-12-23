@@ -34,7 +34,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
 
 import model as M                      # noqa: E402
-from flatpin import gview             # noqa: E402
+from lokwalls import gview             # noqa: E402
 from pinlok import engine as PL       # noqa: E402
 
 PX = 0.01

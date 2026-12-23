@@ -1,8 +1,8 @@
 {
-    "name": "FlatLock + Shift-LoK",
+    "name": "LoK Walls",
     "author": "Matthew Armstrong",
-    "version": "0.2.0",
-    "description": "WORK IN PROGRESS. Interlocking inner walls. FlatLock: neighbouring inner walls alternate fat and thin. Shift-LoK: every other inner wall half a layer higher (locked until ADDMAN gives permission). Adds an 'Interlocking Wall Pattern' setting to the Walls section. EpoxyLoK: recessed tubes to fill with epoxy (or M3 rod) after printing, from its tool-bar icon and control panel.",
+    "version": "0.3.0",
+    "description": "WORK IN PROGRESS. FlatLock: neighbouring inner walls alternate fat and thin (Walls > Interlocking Wall Pattern). PinLoK: plastic pins pushed down into the gaps of Grid infill (Walls > Pinned Infill). EpoxyLoK: tubes to fill with epoxy or M3 rod after printing, from its tool-bar icon and control panel. Simulated only; not yet proven on a real printer.",
     "api": 8,
     "supported_sdk_versions": ["8.0.0"],
     "i18n-catalog": "cura"

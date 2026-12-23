@@ -1,4 +1,5 @@
-# Shift-LoK itself needs nothing but Python 3.8 or newer (standard library only).
+# FlatLock, PinLoK, the installer and the viewer need nothing but Python 3.8 or newer
+# (standard library only; the windows use tkinter, which comes with Python).
 #
 # Only the two drawing tools in tools/ (crosssection.py, topview.py) need this:
 matplotlib>=3.5

@@ -39,7 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 
-from flatpin import gview             # noqa: E402
+from lokwalls import gview             # noqa: E402
 from pinlok import engine as PL       # noqa: E402
 
 H = 0.2

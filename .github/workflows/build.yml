@@ -33,4 +33,4 @@ jobs:
       - name: Engines run from the command line
         run: |
           python flatlock/engine.py --version
-          python shiftlok/engine.py --version
+          python pinlok/engine.py --version

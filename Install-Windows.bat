@@ -1,5 +1,5 @@
 @echo off
-rem FlatLock + Shift-LoK installer for Windows. Double-click this file.
+rem LoK Walls installer for Windows. Double-click this file.
 rem Required Notice: Copyright Matthew Armstrong (https://github.com/The-Dorkknight)
 rem Licensed under the PolyForm Noncommercial License 1.0.0. No warranty.
 cd /d "%~dp0"

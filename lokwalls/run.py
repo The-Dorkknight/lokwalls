@@ -6,13 +6,12 @@
 """The program PrusaSlicer and OrcaSlicer run after every export.
 
     lokwalls.py --pattern flat  file.gcode     FlatLock
-    lokwalls.py --pattern shift file.gcode     Shift-LoK (only once it is unlocked)
     lokwalls.py --pattern pins  file.gcode     PinLoK pinned infill only
     lokwalls.py --pattern flat --pins file.gcode   FlatLock, then PinLoK
 
 Every other option is passed on to the engine (try --pattern flat --help).
 The installer copies this file to ~/.lokwalls/lokwalls.py, next to
-flatlock_engine.py, shiftlok_engine.py, pinlok_engine.py and lokwalls_lock.py.
+flatlock_engine.py and pinlok_engine.py.
 """
 from __future__ import annotations
 
@@ -20,28 +19,24 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP_NAME = "FlatLock + Shift-LoK"
+APP_NAME = "LoK Walls"
 
-PATTERNS = {"flat": "FlatLock", "shift": "Shift-LoK", "pins": "PinLoK"}
+PATTERNS = {"flat": "FlatLock", "pins": "PinLoK"}
 
 
-def _modules():
-    """(flatlock engine, shiftlok engine, lock): the installed copies if they are next
-    to this file, otherwise the packages in the source folder."""
+def _flat_module():
+    """The FlatLock engine: the installed copy if it is next to this file, otherwise the
+    package in the source folder."""
     if os.path.isfile(os.path.join(HERE, "flatlock_engine.py")):
         if HERE not in sys.path:
             sys.path.insert(0, HERE)
         import flatlock_engine as fl
-        import lokwalls_lock as lock
-        import shiftlok_engine as sl
     else:
         root = os.path.dirname(HERE)
         if root not in sys.path:
             sys.path.insert(0, root)
         from flatlock import engine as fl
-        from lokwalls import lock
-        from shiftlok import engine as sl
-    return fl, sl, lock
+    return fl
 
 
 def _pins_module():
@@ -59,7 +54,7 @@ def _pins_module():
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    fl, sl, lock = _modules()
+    fl = _flat_module()
     if argv and argv[0] == "--version":
         print("%s %s (Built %s) WORK IN PROGRESS" % (APP_NAME, fl.__version__, fl.__build_date__))
         return 0
@@ -80,27 +75,24 @@ def main(argv=None):
         else:
             rest.append(item)
         k += 1
+    if pattern == "shift":
+        # a "+ Shift-LoK" profile made by an earlier private test build
+        sys.stderr.write("%s: Shift-LoK is not part of this version, so the G-code was left exactly as the "
+                         "slicer made it. Pick a '+ FlatLock' or '+ PinLoK' profile instead (the installer's "
+                         "Remove button clears the old '+ Shift-LoK' copies).\n" % APP_NAME)
+        return 1
     if pattern not in PATTERNS:
-        sys.stderr.write("%s: say which pattern to use: --pattern flat (FlatLock), --pattern shift "
-                         "(Shift-LoK) or --pattern pins (PinLoK). Nothing was changed.\n" % APP_NAME)
+        sys.stderr.write("%s: say which pattern to use: --pattern flat (FlatLock) or --pattern pins "
+                         "(PinLoK). Nothing was changed.\n" % APP_NAME)
         return 2
     if pattern == "pins":
         return _pins_module().main(rest)
-    if pattern == "flat":
-        code = fl.main(rest)
-    elif not lock.is_unlocked():
-        sys.stderr.write(
-            "Shift-LoK is locked, so the G-code was left exactly as the slicer made it. %s "
-            "Open the FlatLock + Shift-LoK installer to enter the code, or pick a "
-            "'+ FlatLock' profile instead.\n" % lock.LOCKED_TEXT)
-        sl._log("%s: LOCKED, nothing changed" % (rest[-1] if rest else "?"))
-        return 1
-    else:
-        code = sl.main(rest)
+    code = fl.main(rest)
     if pins and code == 0:
         files = [a for a in rest if not a.startswith("-")]
         code = _pins_module().main(files[-1:] + (["--quiet"] if "--quiet" in rest else []))
     return code
+
 
 if __name__ == "__main__":
     sys.exit(main())

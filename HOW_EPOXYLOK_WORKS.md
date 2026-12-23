@@ -10,13 +10,13 @@ stronger before a crack. **If you are in the US, read [PATENTS.md](PATENTS.md#ep
 EpoxyLoK leaves a few upright holes ("tubes") in a part. After printing you fill them with thin epoxy, or
 slide in M3 threaded rod and lock it with epoxy plugs, so the part can still hang together if a layer
 cracks right across. It comes from the separate EpoxyLoK project (engine 0.3.1-wip). In LoK Walls it is a **control panel in
-Cura** and a **window for PrusaSlicer and OrcaSlicer**; FlatLock, Shift-LoK and PinLoK do not use it, and it
+Cura** and a **window for PrusaSlicer and OrcaSlicer**; FlatLock and PinLoK do not use it, and it
 does not use them.
 
 ## In Cura
 
 Install LoK Walls into Cura as usual. Load a model: the EpoxyLoK icon appears in the tool bar on the left
-(Cura hides plug-in icons until a model is loaded). Click it, or use **Extensions > FlatLock + Shift-LoK >
+(Cura hides plug-in icons until a model is loaded). Click it, or use **Extensions > LoK Walls >
 EpoxyLoK: control panel...**. The panel is a normal window: move it, resize it, keep it open while you work.
 
 ![The EpoxyLoK control panel in Cura 5.14](docs/images/epoxylok-cura-panel.webp)
@@ -99,10 +99,10 @@ simulated; other sizes are scaled.
   2.3.1** command lines on Linux (Ender-3 V2 profile in OrcaSlicer), four cases (separate, stapled pairs,
   M3 rod, open bottom on a block): 8 of 8 passed the check, and all 8 controls sliced without the tubes
   failed it, as they must. 56 unit tests. The window was driven by a script under a virtual screen.
-- **Not tested:** a drag on the model straight after the panel opens (the test's simulated drag moves nothing in Cura even with no panel open, so it proves nothing); EpoxyLoK and a LoK Walls pattern (FlatLock, Shift-LoK, PinLoK) on the same print; opening the 3MF files in the slicers' windows (only their command lines), adding
+- **Not tested:** a drag on the model straight after the panel opens (the test's simulated drag moves nothing in Cura even with no panel open, so it proves nothing); EpoxyLoK together with FlatLock or PinLoK on the same print; opening the 3MF files in the slicers' windows (only their command lines), adding
   `-tubes.stl` by hand as a negative volume (the slicer may place it differently; use the 3MF files),
   Windows and Mac, a real mouse, a real print, real epoxy, a real pull.
 - Fixed layer height only (no variable layer height). Upright tubes only. The check needs the slicer's
   outer-wall comments to find the part (PrusaSlicer and OrcaSlicer write them); otherwise give
   `--offset X Y` on the command line.
-- Needs **numpy** for the PrusaSlicer/OrcaSlicer window (FlatLock, Shift-LoK and PinLoK do not; Cura brings its own). Without it the window says how to get it.
+- Needs **numpy** for the PrusaSlicer/OrcaSlicer window (FlatLock and PinLoK do not; Cura brings its own). Without it the window says how to get it.

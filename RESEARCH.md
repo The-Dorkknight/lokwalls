@@ -2,10 +2,11 @@
 
 Everything found while building LoK Walls, in one place. **Not legal advice; the author is not a lawyer.** Facts are as read on 6 to 8 October 2026. Where something is an inference rather than a source, it says so. Links to the primary sources are in [PATENTS.md](PATENTS.md).
 
-## 1. The two ideas
+## 1. The ideas
 
 - **FlatLock** (flat fat/thin walls): alternate inner wall lines get more and less plastic, swapped every layer. No Z change. A strength model shows no gain from it (-8 % across-layer pull, -3 % slide, 0 % sideways), so it is offered as an experiment, not a promise.
-- **Shift-LoK** (brick layers): every other inner wall printed half a layer higher. The model shows the wall breaking along a stepped surface instead of a flat one (+1 % across-layer pull, +33 % slide, +38 % sideways, with wide ranges). Others have measured 10 to 14 % more force in a straight pull at 0.25 mm layers and an insignificant change at 0.2 and 0.3 mm (CNC Kitchen). Nobody has measured LoK Walls output.
+- **Shift-LoK** (brick layers, ADDMAN's patented technique): every other inner wall printed half a layer higher. It was built and modelled during this research as the reference to beat, but it is **not part of this app** (see section 5). The model shows the wall breaking along a stepped surface instead of a flat one (+1 % across-layer pull, +33 % slide, +38 % sideways, with wide ranges). Others have measured 10 to 14 % more force in a straight pull at 0.25 mm layers and an insignificant change at 0.2 and 0.3 mm (CNC Kitchen). Nobody has measured LoK Walls output.
+- **PinLoK** (pinned infill) and **EpoxyLoK** (tubes filled after printing) came later; see sections 16 to 18.
 
 ## 2. Prior art (public before the first ADDMAN filing, 26 November 2019)
 
@@ -26,13 +27,11 @@ See the table in [PATENTS.md](PATENTS.md). In short: US 11,331,848 and US 11,813
 - s.69 gives limited rights for the period between publication of an application and grant; conditions apply.
 - s.64 (prior use) can protect someone who was already doing the act before the priority date; whether it fits here is unknown.
 - Realistic outcome if ADDMAN objects: a letter, or a GitHub takedown request under GitHub's policy against content that infringes patents (not a DMCA notice, which is copyright only). Nothing in the research suggests suing a hobbyist is likely. That is a guess about behaviour, not a fact.
-- United States: no general private-use exemption for a patented method; the experimental-use defence is very narrow (Madey v. Duke). That is why Shift-LoK is not offered for use in the US without ADDMAN's permission.
+- United States: no general private-use exemption for a patented method; the experimental-use defence is very narrow (Madey v. Duke). That is one reason Shift-LoK is not in this app.
 
-## 5. Why the lock and the ADDMAN letter
+## 5. Why Shift-LoK is not in this app
 
-The cautious route that still lets hobbyists benefit: ship Shift-LoK switched off, ask ADDMAN for permission, and if they agree let them publish a five-digit code (no account, no email) that unlocks it for non-commercial use, with a thank-you screen crediting them. The letter is [ADDMAN_LETTER.md](ADDMAN_LETTER.md). The more detailed text for ADDMAN's lawyers was kept aside on purpose and is not in this repository.
-
-How the lock is built (`lokwalls/lock.py`): a SHA-256 fingerprint of SALT+code; a valid `unlock.json` must carry a proof that is in the accepted list, so a hand-made file fails; it is copied into the Cura plug-in folder because Cura (and Flatpak slicers) may not see `~/.lokwalls`. Public source means it can be bypassed; it is a courtesy, not protection.
+Half-layer staggered walls are ADDMAN's patented technique (section 3). Shift-LoK was written and modelled while this research was done, and it is the yardstick the other ideas were measured against, but its engine is left out of LoK Walls. Everything that ships here leaves every bead at its layer's normal height: FlatLock changes only how much plastic goes into a wall, PinLoK adds pins into the infill, and EpoxyLoK only leaves holes in the part.
 
 ## 6. Lessons from the author's earlier Cura projects (Hybrid Supports, SlicerSwap)
 
@@ -40,7 +39,7 @@ Found in past chats and applied to the Cura installer here:
 
 - Cura wants a package layout, `plugins/<ID>/<ID>/`, and a record of the package in `packages.json` (`installed.<ID>.package_info`); that record is what Marketplace > Manage lists. Stale `to_remove` / `to_install` entries for the same ID would undo the install, so they are cleared.
 - A plug-in id is the folder that holds `__init__.py`.
-- Injecting a setting into Cura's "shell" category works; the drop-down is built at Cura start, so the Shift-LoK option appears only after unlocking and restarting Cura.
+- Injecting a setting into Cura's "shell" category works; the drop-down is built when Cura starts, so a change to its options needs a Cura restart.
 - "Loaded plugin X" in Cura's log is not proof it works; the **Check** button also wants "Booting Cura took" after it.
 - Show a one-time message in Cura saying where the new setting is.
 
@@ -50,7 +49,6 @@ See "Tested and not tested" in the README. Real Cura 5.11 (AppImage, driven by `
 
 ## 8. Open questions
 
-- Will ADDMAN agree, and with what wording? Nothing is published until they answer.
 - Does the real thing work in the OrcaSlicer window, on macOS, on Windows? Unknown.
 - Do the parts get stronger? Unknown; needs printed and broken test bars.
 

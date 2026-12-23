@@ -1,6 +1,6 @@
 # Test fixtures
 
-Real G-code, so the tests exercise what slicers actually write. All were sliced on 5 October 2026 from `fixture.stl`, a 26 x 18 x 3.2 mm block with a 7 mm hole and one sloped end, made for these tests. 0.2 mm layers, 4 walls, 0.4 mm nozzle, 1.75 mm filament unless noted.
+Real G-code, so the tests exercise what slicers actually write. The first six were sliced on 5 October 2026 from `fixture.stl`, a 26 x 18 x 3.2 mm block with a 7 mm hole and one sloped end, made for these tests. 0.2 mm layers, 4 walls, 0.4 mm nozzle, 1.75 mm filament unless noted.
 
 | File | Made with | Notes |
 |---|---|---|
@@ -15,6 +15,5 @@ Real G-code, so the tests exercise what slicers actually write. All were sliced 
 
 The files contain start and end G-code and settings comments from those slicers' bundled profiles; see [THIRD_PARTY.md](../../THIRD_PARTY.md).
 
-`tests/gen.py` makes the small synthetic towers the other tests use.
+`tests/gen_flatlock.py` and `tests/gen_pinlok.py` make the small synthetic parts the other tests use.
 
-`review/` holds small hand-built files, one for each fault an independent review found; see [review/README.md](review/README.md).

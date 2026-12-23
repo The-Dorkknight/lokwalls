@@ -202,13 +202,10 @@ class Checks(unittest.TestCase):
         self.assertTrue(any(lvl == "FAIL" and "below the layer height" in t for lvl, t in res), res)
         self.assertTrue(any(lvl == "FAIL" for lvl, t in gview.self_checks(b)))
 
-    def test_half_layer_raise_passes_and_a_big_one_fails(self):
+    def test_any_raised_bead_fails(self):
+        """Neither FlatLock nor PinLoK ever raises a bead above its layer."""
         a = gview.parse_text(make(marker=""))
-        ok = gview.parse_text(make(raise_inner=0.5, marker="; Shift-LoK 0.2.0-wip applied (x)"))
-        res = gview.compare(a, ok)
-        self.assertFalse([t for lvl, t in res if lvl == "FAIL"], res)
-        self.assertTrue(any("raised by at most 0.50" in t for lvl, t in res), res)
-        bad = gview.parse_text(make(raise_inner=1.5, marker="; Shift-LoK 0.2.0-wip applied (x)"))
+        bad = gview.parse_text(make(raise_inner=0.5, marker="; FlatLock 0.1.0-wip applied (x)"))
         res = gview.compare(a, bad)
         self.assertTrue(any(lvl == "FAIL" and "raised by up to" in t for lvl, t in res), res)
 
@@ -243,7 +240,7 @@ class Window(unittest.TestCase):
             from lokwalls import viewer
             v = viewer.Viewer(root)
             a = gview.parse_text(make(layers=8, marker=""), "original.gcode")
-            b = gview.parse_text(make(layers=8, raise_inner=0.5, marker="; Shift-LoK 0.2.0-wip applied (x)"), "processed.gcode")
+            b = gview.parse_text(make(layers=8, inner_e=1.3, marker="; FlatLock 0.1.0-wip applied (x)"), "processed.gcode")
             v.loaded("orig", a)
             v.loaded("main", b)
             root.update()

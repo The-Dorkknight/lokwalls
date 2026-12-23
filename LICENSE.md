@@ -1,5 +1,4 @@
 Required Notice: Copyright Matthew Armstrong (https://github.com/The-Dorkknight)
-Required Notice: Shift-LoK is not offered for use in the United States. See PATENTS.md (https://github.com/The-Dorkknight/shiftlok/blob/main/PATENTS.md).
 
 # PolyForm Noncommercial License 1.0.0
 

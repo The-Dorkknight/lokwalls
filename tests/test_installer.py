@@ -15,12 +15,8 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
 
 import gen_flatlock  # noqa: E402
-import gen_shiftlok  # noqa: E402
 from flatlock import engine as fl  # noqa: E402
-from lokwalls import installer, lock  # noqa: E402
-from shiftlok import engine as sl  # noqa: E402
-
-CODE = "54321"     # the test code; tools/set_unlock_code.py changes it
+from lokwalls import installer  # noqa: E402
 
 BUNDLE = """# test vendor bundle in PrusaSlicer's format
 [vendor]
@@ -71,7 +67,7 @@ def write(path, text):
 
 
 FLAT_CMD = '"/usr/bin/python3" "%s" --pattern flat'
-SHIFT_CMD = '"/usr/bin/python3" "%s" --pattern shift'
+OLD_SHIFT_CMD = '"/usr/bin/python3" "%s" --pattern shift'     # from earlier private test builds
 
 
 class Base(unittest.TestCase):
@@ -86,12 +82,8 @@ class Base(unittest.TestCase):
     def log(self, text):
         self.lines.append(text)
 
-    def install(self, targets, env=None, flat=None, shift=None):
-        return installer.install(targets, flat or fl.Settings(), shift or sl.Settings(), self.log,
-                                 env or self.env)
-
-    def unlock(self):
-        lock.unlock(CODE, env=self.env)
+    def install(self, targets, env=None, flat=None):
+        return installer.install(targets, flat or fl.Settings(), self.log, env or self.env)
 
     def data(self):
         return os.path.join(self.home, ".lokwalls")
@@ -175,37 +167,36 @@ class Detection(Base):
         self.assertEqual(installer.find_targets(self.env, "linux"), [])
 
 
-class Locked(Base):
-    """Before the code is entered: FlatLock everywhere, Shift-LoK nowhere."""
+class RoundTrip(Base):
+    """FlatLock and PinLoK everywhere, EpoxyLoK in Cura; Remove puts everything back."""
 
     def test_full_round_trip(self):
         targets = self.linux()
         before = self.all_files()
         ok = self.install(targets)
         self.assertEqual(ok, 3, self.lines)
-        self.assertFalse(lock.is_unlocked(env=self.env))
 
         # nothing that existed before was edited
         for p, data in before.items():
             self.assertEqual(slurp(p, "rb"), data, p)
 
-        # Cura: one plug-in with both engines and the lock, but no unlock
+        # Cura: one plug-in with both engines and EpoxyLoK
         plugin = os.path.join(self.home, ".local/share/cura/5.11/plugins/LoKWalls/LoKWalls")
         self.assertEqual(sorted(os.listdir(plugin)),
                          ["ControlPanel.py", "ControlPanel.qml", "EpoxyLoKPart.py", "LoKWallsPlugin.py",
                           "ToolButtonPanel.qml", "__init__.py", "epoxylok", "epoxylok.svg", "flatlock_engine.py",
-                          "lokwalls_lock.py", "pinlok_engine.py", "plugin.json", "shiftlok_engine.py"])
+                          "pinlok_engine.py", "plugin.json"])
         self.assertEqual(sorted(os.listdir(os.path.join(plugin, "epoxylok"))),
                          ["__init__.py", "cura_adapter.py", "engine.py"])
         self.assertFalse(os.path.exists(os.path.join(self.home, ".local/share/cura/4.13/plugins")))
         meta = json.loads(slurp(os.path.join(plugin, "plugin.json")))
         self.assertEqual(meta["supported_sdk_versions"], ["8.0.0"])
-        self.assertIn("Cura will only offer FlatLock", " ".join(self.lines))
+        self.assertNotIn("Shift-LoK", " ".join(self.lines))
 
         # shared engine folder
         self.assertEqual(sorted(os.listdir(self.data())),
                          ["flatlock.ini", "flatlock_engine.py", "lokwalls-readme.txt", "lokwalls.py",
-                          "lokwalls_lock.py", "pinlok.ini", "pinlok_engine.py", "shiftlok.ini", "shiftlok_engine.py"])
+                          "pinlok.ini", "pinlok_engine.py"])
         command = FLAT_CMD % os.path.join(self.data(), "lokwalls.py")
 
         # PrusaSlicer: user profile copied, built-in one and its sibling flattened; FlatLock only
@@ -252,7 +243,6 @@ class Locked(Base):
         mine = json.loads(slurp(os.path.join(self.odir(), "Mine + FlatLock.json")))
         self.assertEqual(mine["wall_loops"], "6")
         self.assertEqual(mine["inherits"], "0.20mm Standard @Test")
-        self.assertIn("Shift-LoK is locked, so only '+ FlatLock' and '+ PinLoK' profiles were made", " ".join(self.lines))
 
         # installing twice makes no duplicates and no "+ FlatLock + FlatLock"
         count = sum(len(f) for _r, _d, f in os.walk(self.home))
@@ -263,7 +253,7 @@ class Locked(Base):
         installer.uninstall(targets, self.log, self.env, "linux")
         self.assertEqual(before, self.all_files())
 
-    def test_installed_runner_does_flatlock_and_refuses_shiftlok(self):
+    def test_installed_runner_does_flatlock_and_leaves_old_shift_profiles_alone(self):
         targets = [t for t in self.linux() if t.kind == "prusa"]
         flat = fl.Settings()
         flat.amplitude = 0.30
@@ -272,16 +262,16 @@ class Locked(Base):
         write(gcode, gen_flatlock.tower("prusa", walls=4, layers=8))
         r = self.run_installed("--pattern", "flat", gcode)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("; FlatLock 0.2.0-wip applied (amplitude 30%", slurp(gcode))
+        self.assertIn("; FlatLock 0.3.0-wip applied (amplitude 30%", slurp(gcode))
         self.assertIn("interlocked", slurp(os.path.join(self.data(), "flatlock.log")))
-        # locked: the file is left exactly as it was and the slicer is told why
-        text = gen_shiftlok.tower("prusa", walls=4, layers=8)
+        # a "+ Shift-LoK" copy from an old test build: the file is left exactly as it was and the
+        # slicer is told why
+        text = gen_flatlock.tower("prusa", walls=4, layers=8)
         write(gcode, text)
         r = self.run_installed("--pattern", "shift", gcode)
         self.assertEqual(r.returncode, 1)
-        self.assertIn("Shift-LoK is locked", r.stderr)
+        self.assertIn("not part of this version", r.stderr)
         self.assertEqual(slurp(gcode), text)
-        self.assertIn("LOCKED", slurp(os.path.join(self.data(), "shiftlok.log")))
         # no pattern: refused, nothing changed
         r = self.run_installed(gcode)
         self.assertEqual(r.returncode, 2)
@@ -295,123 +285,25 @@ class Locked(Base):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(slurp(gcode), text)
 
-    def test_a_forged_unlock_file_does_not_unlock(self):
-        write(os.path.join(self.data(), "unlock.json"), json.dumps({"unlocked": True, "proof": "0" * 64}))
-        self.assertFalse(lock.is_unlocked(env=self.env))
-        write(os.path.join(self.data(), "unlock.json"), "not json")
-        self.assertFalse(lock.is_unlocked(env=self.env))
+class OldTestBuilds(Base):
+    """Files and profiles left by the earlier private test builds are cleaned up, never run."""
 
-
-class Unlocked(Base):
-    def test_unlock_then_install_adds_shiftlok(self):
-        targets = self.linux()
-        self.install(targets)                       # first locked ...
-        self.unlock()                               # ... then the code is entered
-        self.assertTrue(lock.is_unlocked(env=self.env))
-        cura = os.path.join(self.home, ".local/share/cura/5.11/plugins/LoKWalls/LoKWalls")
-        self.assertEqual(installer.spread_unlock(targets, self.env), 1)
-        self.assertTrue(os.path.isfile(os.path.join(cura, "unlock.json")))
-        before = self.all_files()
-        self.lines = []
-        self.assertEqual(self.install(targets), 3, self.lines)
-        self.assertNotIn("Shift-LoK is locked", " ".join(self.lines))
-        self.assertIn("checked (16 files", " ".join(self.lines))     # 15 + the unlock
-        runner = os.path.join(self.data(), "lokwalls.py")
-
-        prusa = sorted(n for n in os.listdir(self.pdir()) if " + " in n and "PinLoK" not in n)
-        self.assertEqual(prusa, ["0.20mm NORMAL @TEST + FlatLock.ini", "0.20mm NORMAL @TEST + Shift-LoK.ini",
-                                 "0.20mm STRONG @TEST + FlatLock.ini", "0.20mm STRONG @TEST + Shift-LoK.ini",
-                                 "My PETG + FlatLock.ini", "My PETG + Shift-LoK.ini"])
-        shift = installer.read_ini(os.path.join(self.pdir(), "0.20mm NORMAL @TEST + Shift-LoK.ini"))
-        self.assertEqual(shift["post_process"], installer.escape_cstyle(SHIFT_CMD % runner))
-        self.assertEqual(shift["perimeters"], str(installer.SHIFT.min_walls))
-        orca = sorted(n for n in os.listdir(self.odir()) if " + " in n and n.endswith(".json"))
-        self.assertEqual(len(orca), 9)             # FlatLock, Shift-LoK and PinLoK copies of 3
-        std = json.loads(slurp(os.path.join(self.odir(), "0.20mm Standard @Test + Shift-LoK.json")))
-        self.assertEqual(std["post_process"], [SHIFT_CMD % runner])
-        self.assertEqual(std["wall_loops"], "3")
-
-        # the earlier FlatLock copies were not rewritten
-        for p, data in before.items():
-            self.assertEqual(slurp(p, "rb"), data, p)
-
-        # status says both
-        prusa_t = [t for t in targets if t.kind == "prusa"][0]
-        self.assertIn("3 '+ FlatLock', 3 '+ Shift-LoK' and 3 '+ PinLoK' profiles", installer.status(prusa_t, self.env))
-        cura_t = [t for t in targets if t.path.endswith("5.11")][0]
-        self.assertIn("Shift-LoK unlocked", installer.status(cura_t, self.env))
-
-        # remove everything: the unlock stays (it is permanent), nothing else of ours does
-        installer.uninstall(targets, self.log, self.env, "linux")
-        left = self.all_files()
-        ours = [p for p in left if ".lokwalls" in p]
-        self.assertEqual([os.path.basename(p) for p in ours], ["unlock.json"])
-        self.assertTrue(lock.is_unlocked(env=self.env))
-        self.assertFalse(any(" + " in os.path.basename(p) for p in left), sorted(left))
-
-    def test_installed_runner_does_shiftlok_once_unlocked(self):
+    def test_old_shift_profiles_are_reported_and_removed(self):
         targets = [t for t in self.linux() if t.kind == "prusa"]
-        self.unlock()
-        shift = sl.Settings()
-        shift.raise_walls = "even"
-        self.install(targets, shift=shift)
-        gcode = os.path.join(self.home, "part.gcode")
-        write(gcode, gen_shiftlok.tower("prusa", walls=4, layers=8))
-        r = self.run_installed("--pattern", "shift", gcode)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("raised walls 2, 4, 6", slurp(gcode))
-        self.assertIn("raised", slurp(os.path.join(self.data(), "shiftlok.log")))
-        # never both on one file: FlatLock leaves a Shift-LoK file alone
-        done = slurp(gcode)
-        r = self.run_installed("--pattern", "flat", gcode)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("already changed by Shift-LoK", r.stdout)
-        self.assertEqual(slurp(gcode), done)
-        # and the other way round
-        write(gcode, gen_flatlock.tower("prusa", walls=4, layers=8))
-        self.run_installed("--pattern", "flat", gcode)
-        done = slurp(gcode)
-        r = self.run_installed("--pattern", "shift", gcode)
-        self.assertIn("already changed by FlatLock", r.stdout)
-        self.assertEqual(slurp(gcode), done)
-
-    def test_wrong_codes(self):
-        for bad in ("", "1234", "123456", "abcde", "00000"):
-            with self.assertRaises(lock.WrongCode):
-                lock.unlock(bad, env=self.env)
-        self.assertFalse(lock.is_unlocked(env=self.env))
+        self.install(targets)
+        cmd = installer.escape_cstyle(OLD_SHIFT_CMD % os.path.join(self.data(), "lokwalls.py"))
+        old = os.path.join(self.pdir(), "My PETG + Shift-LoK.ini")
+        write(old, "perimeters = 6\npost_process = %s\n" % cmd)
+        for name in installer.OLD_FILES:
+            write(os.path.join(self.data(), name), "old\n")
+        self.assertIn("old test build", installer.status(targets[0], self.env))
+        self.install(targets)                       # Install clears the old engine files ...
+        self.assertFalse([n for n in installer.OLD_FILES if os.path.exists(os.path.join(self.data(), n))])
+        self.assertTrue(os.path.isfile(old))        # ... but leaves profiles to Remove
+        self.assertNotIn("My PETG + Shift-LoK + FlatLock.ini", os.listdir(self.pdir()))
+        installer.uninstall(targets, self.log, self.env, "linux")
+        self.assertFalse(os.path.isfile(old))
         self.assertFalse(os.path.exists(self.data()))
-        lock.unlock("5 4-3 21", env=self.env)            # spaces and dashes are forgiven
-        self.assertTrue(lock.is_unlocked(env=self.env))
-
-    def test_splash_is_shown_once(self):
-        self.unlock()
-        self.assertFalse(lock.splash_seen(self.env))
-        lock.mark_splash_seen(self.env)
-        self.assertTrue(lock.splash_seen(self.env))
-        lock.unlock(CODE, env=self.env)                  # unlocking again keeps it seen
-        self.assertTrue(lock.splash_seen(self.env))
-        text = lock.splash_text()
-        self.assertIn("thanks to ADDMAN", text)
-        if not lock.ADDMAN_APPROVED:
-            self.assertTrue(text.startswith("TEST BUILD"))
-
-    def test_flatpak_engine_folder_gets_the_unlock(self):
-        write(os.path.join(self.home, ".var/app/com.prusa3d.PrusaSlicer/config/PrusaSlicer/PrusaSlicer.ini"),
-              "[presets]\nprint = Mine\n")
-        write(os.path.join(self.home, ".var/app/com.prusa3d.PrusaSlicer/config/PrusaSlicer/print/Mine.ini"),
-              "perimeters = 3\n")
-        targets = installer.find_targets(self.env, "linux")
-        self.install(targets)
-        folder = installer.engine_location(targets[0], self.env)[0]
-        self.assertFalse(os.path.isfile(os.path.join(folder, "unlock.json")))
-        self.unlock()
-        self.assertEqual(installer.spread_unlock(targets, self.env), 1)
-        self.assertTrue(os.path.isfile(os.path.join(folder, "unlock.json")))
-        self.install(targets)
-        cmd = installer.read_ini(os.path.join(targets[0].path, "print", "Mine + Shift-LoK.ini"))["post_process"]
-        self.assertIn("python3", cmd)
-        self.assertIn("--pattern shift", cmd)
 
 
 class Careful(Base):
@@ -420,7 +312,6 @@ class Careful(Base):
     def test_profiles_of_the_separate_apps_are_not_copied_or_touched(self):
         # profiles made by the older, separate FlatLock / Shift-LoK apps
         targets = self.linux()
-        self.unlock()
         old_flat = os.path.join(self.pdir(), "My PETG + FlatLock.ini")
         write(old_flat, "perimeters = 4\npost_process = \"/usr/bin/python3\" \"/home/x/.flatlock/flatlock.py\"\n")
         write(os.path.join(self.pdir(), "Other + Shift-LoK.ini"),
@@ -433,15 +324,14 @@ class Careful(Base):
         self.assertNotIn("Third + FlatLock.ini", made)       # already runs FlatLock
         self.assertNotIn("Third + Shift-LoK.ini", made)
         self.assertEqual(slurp(old_flat, "rb"), before)
-        self.assertIn("My PETG + Shift-LoK.ini", made)
-        self.assertIn("made by the separate FlatLock or Shift-LoK app", " ".join(self.lines))
+        self.assertIn("My PETG + PinLoK.ini", made)
+        self.assertIn("made by an older separate app", " ".join(self.lines))
         installer.uninstall(targets, self.log, self.env, "linux")
         self.assertTrue(os.path.isfile(old_flat))
 
     def test_users_own_similar_names_are_never_touched(self):
         targets = self.linux()
-        self.unlock()
-        prusa_own = os.path.join(self.pdir(), "My PETG + Shift-LoK.ini")
+        prusa_own = os.path.join(self.pdir(), "My PETG + PinLoK.ini")
         write(prusa_own, "perimeters = 9\npost_process = \n")
         orca_own = os.path.join(self.odir(), "Mine + FlatLock.json")
         write(orca_own, json.dumps({"from": "User", "name": "Mine + FlatLock", "version": "2.3.1.0",
@@ -457,11 +347,10 @@ class Careful(Base):
 
     def test_reinstall_keeps_edits_and_refreshes_the_command(self):
         targets = [t for t in self.linux() if t.kind != "cura"]
-        self.unlock()
         self.install(targets)
-        prusa = os.path.join(self.pdir(), "0.20mm NORMAL @TEST + Shift-LoK.ini")
+        prusa = os.path.join(self.pdir(), "0.20mm NORMAL @TEST + FlatLock.ini")
         orca = os.path.join(self.odir(), "0.20mm Standard @Test + FlatLock.json")
-        write(prusa, slurp(prusa).replace("perimeters = 3", "perimeters = 7"))
+        write(prusa, slurp(prusa).replace("perimeters = 4", "perimeters = 7"))
         data = json.loads(slurp(orca))
         data["wall_loops"] = "7"
         write(orca, json.dumps(data))
@@ -476,7 +365,7 @@ class Careful(Base):
         ini = installer.read_ini(prusa)
         self.assertEqual(ini["perimeters"], "7")
         self.assertIn("/opt/new/python3", ini["post_process"])
-        self.assertIn("--pattern shift", ini["post_process"])
+        self.assertIn("--pattern flat", ini["post_process"])
         self.assertNotIn("/usr/bin/python3", ini["post_process"])
         data = json.loads(slurp(orca))
         self.assertEqual(data["wall_loops"], "7")
@@ -508,9 +397,9 @@ class Careful(Base):
 
     def test_pattern_of(self):
         self.assertIs(installer.pattern_of('"py" "/h/.lokwalls/lokwalls.py" --pattern flat'), installer.FLAT)
-        self.assertIs(installer.pattern_of('"py" "/h/.lokwalls/lokwalls.py" --pattern shift'), installer.SHIFT)
+        self.assertIs(installer.pattern_of('"py" "/h/.lokwalls/lokwalls.py" --pattern pins'), installer.PINS)
         self.assertIs(installer.pattern_of(installer.escape_cstyle('"py" "C:\\x\\lokwalls.py" --pattern shift')),
-                      installer.SHIFT)
+                      installer.OLD)
         self.assertIsNone(installer.pattern_of('"py" "/h/.shiftlok/shiftlok.py"'))
         self.assertIsNone(installer.pattern_of('/opt/lokwalls-thing.sh --pattern flatter'))
 
@@ -521,25 +410,17 @@ class Careful(Base):
         flat = fl.Settings()
         flat.amplitude = 0.35
         flat.first_wall_scale = 0.0
-        shift = sl.Settings()
-        shift.raise_walls = "even"
-        shift.slow_thick = False
-        self.install(targets, flat=flat, shift=shift)
-        ini = os.path.join(self.data(), "shiftlok.ini")
-        write(ini, slurp(ini).replace("enabled = yes", "enabled = no"))
+        self.install(targets, flat=flat)
         old = dict(os.environ)
         os.environ.update(self.env)
         try:
-            f, s = front.make_settings()            # nothing chosen this time
-            self.assertEqual((s.raise_walls, s.slow_thick, s.enabled), ("even", False, False))
+            f = front.make_settings()            # nothing chosen this time
             self.assertEqual((round(f.amplitude, 2), front.surface_name(f)), (0.35, "max"))
-            self.assertEqual(front.make_settings(walls="odd")[1].raise_walls, "odd")
+            self.assertEqual(round(front.make_settings(amplitude=20).amplitude, 2), 0.20)
         finally:
             os.environ.clear()
             os.environ.update(old)
-        self.install(targets, flat=f, shift=s)
-        got = sl.load_settings(ini)
-        self.assertEqual((got.raise_walls, got.slow_thick, got.enabled), ("even", False, False))
+        self.install(targets, flat=f)
         self.assertEqual(round(fl.load_settings(os.path.join(self.data(), "flatlock.ini")).amplitude, 2), 0.35)
 
     def test_status_is_read_from_disk_and_from_the_slicers_logs(self):
@@ -549,9 +430,8 @@ class Careful(Base):
         self.assertEqual(installer.status(cura, self.env), "not installed")
         self.assertEqual(installer.status(prusa, self.env), "not installed")
         self.install(targets)
-        self.assertIn("checked (15 files", " ".join(self.lines))
+        self.assertIn("checked (13 files", " ".join(self.lines))
         self.assertIn("has not loaded it yet", installer.status(cura, self.env))
-        self.assertIn("Shift-LoK locked", installer.status(cura, self.env))
         self.assertIn("no export has run them yet", installer.status(prusa, self.env))
         # what Cura writes when it starts with the plug-in in place
         loaded = ("2026-10-08 09:47:22,995 - INFO - [MainThread] UM.PluginRegistry.loadPlugin [540]: "
@@ -576,12 +456,12 @@ class Careful(Base):
         write(os.path.join(cura.path, "cura.log"), loaded + booted)
         # and what the engines write when a slicer runs them
         write(os.path.join(self.data(), "flatlock.log"), "2026-10-08 10:01:02  part.gcode: FlatLock: x\n")
-        write(os.path.join(self.data(), "shiftlok.log"), "2026-10-08 11:01:02  part.gcode: LOCKED\n")
+        write(os.path.join(self.data(), "pinlok.log"), "2026-10-08 11:01:02  part.gcode: PinLoK: x\n")
         self.assertIn("the engines last ran on 2026-10-08 11:01:02", installer.status(prusa, self.env))
         # a damaged copy is noticed
         os.remove(os.path.join(self.data(), "lokwalls.py"))
         self.assertIn("engines are missing", installer.status(prusa, self.env))
-        os.remove(os.path.join(installer.plugin_dir(cura), "shiftlok_engine.py"))
+        os.remove(os.path.join(installer.plugin_dir(cura), "pinlok_engine.py"))
         self.assertIn("incomplete", installer.status(cura, self.env))
 
     def test_removing_one_slicer_keeps_the_engine_the_others_use(self):
@@ -600,7 +480,7 @@ class Careful(Base):
         ini = os.path.join(self.data(), "pinlok.ini")
         self.assertIn("mode = potato", slurp(ini))
         self.assertEqual(installer.saved_pin_mode(self.env), "potato")
-        installer.install(targets, fl.Settings(), sl.Settings(), self.log, self.env, pin_mode="performance")
+        installer.install(targets, fl.Settings(), self.log, self.env, pin_mode="performance")
         self.assertIn("mode = performance", slurp(ini))
         self.assertEqual(installer.saved_pin_mode(self.env), "performance")
         self.install(targets)                       # no mode chosen: the earlier choice stays
@@ -626,15 +506,13 @@ class Careful(Base):
     def test_settings_files_keep_a_hand_edited_start_layer(self):
         targets = [t for t in self.linux() if t.kind == "prusa"]
         self.install(targets)
-        for name in ("flatlock.ini", "shiftlok.ini"):
-            ini = os.path.join(self.data(), name)
-            write(ini, slurp(ini).replace("start_layer = 2", "start_layer = 5"))
-        shift = sl.Settings()
-        shift.raise_walls = "even"
-        self.install(targets, shift=shift)
-        got = sl.load_settings(os.path.join(self.data(), "shiftlok.ini"))
-        self.assertEqual((got.start_layer, got.raise_walls), (5, "even"))
-        self.assertEqual(fl.load_settings(os.path.join(self.data(), "flatlock.ini")).start_layer, 5)
+        ini = os.path.join(self.data(), "flatlock.ini")
+        write(ini, slurp(ini).replace("start_layer = 2", "start_layer = 5"))
+        flat = fl.Settings()
+        flat.amplitude = 0.30
+        self.install(targets, flat=flat)
+        got = fl.load_settings(ini)
+        self.assertEqual((got.start_layer, round(got.amplitude, 2)), (5, 0.30))
 
     def test_orca_makers_with_the_same_base_file_name(self):
         self.linux()
@@ -683,8 +561,8 @@ class CuraPackageRecord(Base):
         rec = self.record(cura)
         info = rec["installed"]["LoKWalls"]["package_info"]
         self.assertEqual((info["package_id"], info["package_type"], info["package_version"], info["sdk_version"]),
-                         ("LoKWalls", "plugin", "0.2.0", "8.0.0"))
-        self.assertEqual(info["display_name"], "FlatLock + Shift-LoK")
+                         ("LoKWalls", "plugin", "0.3.0", "8.0.0"))
+        self.assertEqual(info["display_name"], "LoK Walls")
         self.assertIn("author_id", info["author"])
         self.assertIn("Other", rec["installed"])                  # other packages kept
         self.assertEqual(rec["to_remove"], ["Keep"])               # a stale "remove us" is cleared
@@ -739,13 +617,6 @@ class CuraPackageRecord(Base):
         write(os.path.join(cura.path, "packages.json"), json.dumps(rec))
         self.assertIn("NOT in Cura's package record", installer.status(cura, self.env))
 
-    def test_unlock_reaches_the_new_folder(self):
-        cura = self.cura()
-        self.install([cura])
-        self.unlock()
-        self.assertEqual(installer.spread_unlock([cura], self.env), 1)
-        self.assertTrue(os.path.isfile(os.path.join(installer.plugin_dir(cura), "unlock.json")))
-
 
 class Icons(unittest.TestCase):
     """Cura crashes while starting if an icon has fill= on its root <svg> tag (Cura adds its own)."""
@@ -789,14 +660,19 @@ class Copies(unittest.TestCase):
     def test_versions_agree(self):
         from lokwalls import __build_date__, __version__
         self.assertEqual((fl.__version__, fl.__build_date__), (__version__, __build_date__))
-        self.assertEqual((sl.__version__, sl.__build_date__), (__version__, __build_date__))
+        from pinlok import engine as pl
+        self.assertEqual((pl.__version__, pl.__build_date__), (__version__, __build_date__))
         meta = json.loads(slurp(os.path.join(installer.PLUGIN_SRC, "plugin.json")))
         self.assertEqual(meta["version"], __version__.split("-")[0])
 
-    def test_the_lock_holds_no_code(self):
-        text = slurp(os.path.join(ROOT, "lokwalls", "lock.py"))
-        self.assertFalse(CODE in text, "the code itself must not be in lock.py")
-        self.assertTrue(lock.check(CODE))
+    def test_no_shiftlok_code_ships(self):
+        """Shift-LoK (ADDMAN's patented half-layer stagger) is not part of this app."""
+        for d in (ROOT, installer.PLUGIN_SRC):
+            names = [n for n in os.listdir(d)]
+            self.assertFalse([n for n in names if "shiftlok" in n.lower() or "lock.py" in n.lower()], d)
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "lokwalls", "lock.py")))
+        for src, name in installer.ENGINE_FILES + installer.PLUGIN_COPIES:
+            self.assertNotIn("shiftlok", name)
 
 
 class Escaping(unittest.TestCase):
@@ -832,16 +708,9 @@ class Escaping(unittest.TestCase):
             r = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--version"],
                                capture_output=True, text=True, env=env)
             self.assertIn(fl.__version__, r.stdout)
-            r = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--unlock", "11111"],
+            r = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--cli", "--check"],
                                capture_output=True, text=True, env=env)
-            self.assertEqual(r.returncode, 1)
-            self.assertIn("does not unlock", r.stdout)
-            r = subprocess.run([sys.executable, os.path.join(ROOT, "install.py"), "--unlock", CODE],
-                               capture_output=True, text=True, env=env)
-            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertIn("Shift-LoK is unlocked on this computer", r.stdout)
-            self.assertIn("thanks to ADDMAN", r.stdout)
-            self.assertTrue(lock.is_unlocked(env={"LOKWALLS_FAKE_HOME": home}))
+            self.assertIn("No Cura, PrusaSlicer or OrcaSlicer settings were found", r.stdout)
         finally:
             shutil.rmtree(home)
 
